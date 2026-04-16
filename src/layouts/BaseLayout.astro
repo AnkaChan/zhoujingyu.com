@@ -1,0 +1,27 @@
+---
+import BaseHead from "../components/BaseHead.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import type { ImageMetadata } from "astro";
+
+const { title, description, cover } = Astro.props as {
+    title: string;
+    description: string;
+    cover?: ImageMetadata;
+};
+---
+
+<html lang="zh-Hans">
+    <head>
+        <BaseHead {title} {description} {cover} />
+    </head>
+    <body
+        class="flex flex-col leading-relaxed dark:bg-neutral-900 dark:text-neutral-200"
+    >
+        <Header />
+        <main class="my-4 min-h-screen w-full">
+            <slot />
+        </main>
+        <Footer />
+    </body>
+</html>

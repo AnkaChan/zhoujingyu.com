@@ -1,0 +1,94 @@
+---
+import PageLayout from "../layouts/PageLayout.astro";
+import FormattedDate from "../components/FormattedDate.astro";
+import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
+import { SITE_DESCRIPTION } from "../consts";
+
+const posts = (await getCollection("posts")).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const latestPost = posts[0];
+const recentPosts = posts.slice(1, 6);
+const watercolours = Object.values(
+    import.meta.glob<{ default: ImageMetadata }>("../content/watercolours/*", {
+        eager: true,
+    }),
+).reverse();
+const latestWatercolour = watercolours[0];
+---
+
+<PageLayout description={SITE_DESCRIPTION}>
+    <h1 class="sr-only">周鲸鱼／Zhou Jingyu 的个人网站</h1>
+    <p class="mb-4">你好，我是周鲸鱼／Zhou Jingyu，一个计算机／水彩爱好者。</p>
+
+    <section>
+        <h2 class="mt-4 mb-0 flex items-center gap-2 text-sm text-neutral-500">
+            <hr class="-ml-4 h-px flex-1 border-0 bg-neutral-300 md:ml-0" />
+            <span>文章</span>
+            <hr class="-mr-4 h-px flex-1 border-0 bg-neutral-300 md:mr-0" />
+        </h2>
+
+        <div class="mt-4">
+            <h3 class="m-0 text-2xl underline-offset-2 hover:underline">
+                <a href={`/posts/${latestPost.id}/`}>
+                    {latestPost.data.title}
+                </a>
+            </h3>
+            <span class="m-0 font-mono text-sm text-neutral-500">
+                <FormattedDate date={latestPost.data.pubDate} />
+            </span>
+            {
+                latestPost.data.cover && (
+                    <figure class="m-0 -mx-4 mb-4 md:mx-0">
+                        <Image
+                            src={latestPost.data.cover}
+                            loading="eager"
+                            fetchpriority="high"
+                            alt=""
+                        />
+                    </figure>
+                )
+            }
+        </div>
+
+        <ul class="mt-2 space-y-2">
+            {
+                recentPosts.map((post) => (
+                    <li class="flex items-center gap-2">
+                        <p class="m-0 shrink-0 font-mono text-xs text-neutral-500">
+                            <FormattedDate date={post.data.pubDate} />
+                        </p>
+                        <h3 class="m-0 underline-offset-2 hover:underline">
+                            <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+                        </h3>
+                    </li>
+                ))
+            }
+            <li class="flex items-center gap-2">
+                <div class="m-0 w-[10ch] font-mono text-xs"></div>
+                <span class="m-0 underline-offset-2 hover:underline">
+                    <a href="/posts">更多文章……</a>
+                </span>
+            </li>
+        </ul>
+    </section>
+
+    <section>
+        <h2 class="mt-4 mb-0 flex items-center gap-2 text-sm text-neutral-500">
+            <hr class="-ml-4 h-px flex-1 border-0 bg-neutral-300 md:ml-0" />
+            <span>水彩</span>
+            <hr class="-mr-4 h-px flex-1 border-0 bg-neutral-300 md:mr-0" />
+        </h2>
+        <figure class="-mx-4 mt-4 mb-4 md:mx-0">
+            <Image
+                src={latestWatercolour.default}
+                width={1000}
+                quality={35}
+                alt=""
+                loading="lazy"
+                class="w-full"
+            />
+        </figure>
+    </section>
+</PageLayout>

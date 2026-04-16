@@ -1,0 +1,37 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import BaseLayout from "./BaseLayout.astro";
+import FormattedDate from "../components/FormattedDate.astro";
+
+type Props = CollectionEntry<"posts">["data"];
+
+const { title, description, pubDate, cover } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} cover={cover}>
+    <article class="mx-auto max-w-[70ch] px-4 md:px-[2.5ch]">
+        <div>
+            {
+                cover && (
+                    <div class="-mx-4 md:mx-0">
+                        <Image
+                            width={cover.width}
+                            height={cover.height}
+                            src={cover}
+                            alt="Cover"
+                            class="mb-4 w-full"
+                        />
+                    </div>
+                )
+            }
+            <h1 class="text-2xl">
+                {title}
+            </h1>
+            <div class="mb-4 font-mono text-sm text-neutral-500">
+                <FormattedDate date={pubDate} />
+            </div>
+        </div>
+        <slot />
+    </article>
+</BaseLayout>

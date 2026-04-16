@@ -1,0 +1,117 @@
+@import "tailwindcss";
+@import 'rehype-callouts/theme/github';
+
+html{ scroll-behavior: smooth; }
+
+@media (prefers-color-scheme: dark) {
+  .astro-code,
+  .astro-code span {
+    color: var(--shiki-dark) !important;
+    background-color: #000 !important;
+  }
+}
+
+article {
+  @apply space-y-4;
+}
+
+article h2 {
+  @apply text-2xl font-medium;
+}
+
+article h3 {
+  @apply text-xl font-medium;
+}
+
+article h4 {
+  @apply text-lg font-medium;
+}
+
+article h2 a, 
+article h3 a, 
+article h4 a {
+  @apply ml-2 opacity-0 transition-opacity;
+}
+
+article h2:hover a, 
+article h3:hover a, 
+article h4:hover a {
+  @apply opacity-100 no-underline;
+}
+
+article ul {
+  @apply list-disc pl-6;
+}
+
+article ol {
+  @apply list-decimal pl-6;
+}
+
+article li > ul,
+article li > ol {
+  @apply my-1;
+}
+
+article blockquote {
+  @apply border-l-4 border-neutral-200 pl-4 text-neutral-600 dark:text-neutral-400 dark:border-neutral-600 break-words max-w-full overflow-x-auto;
+}
+
+article a {
+  @apply text-blue-600 dark:text-blue-500 transition-colors;
+}
+
+article a:hover {
+  @apply text-blue-800 dark:text-blue-600 underline underline-offset-2;
+}
+
+article figure {
+  @apply  -mx-4 md:-mx-8;
+}
+
+article img {
+  @apply w-full mx-auto;
+}
+
+article figcaption {
+  @apply text-center text-sm mt-1 text-neutral-500;
+}
+
+article code:not(pre code) {
+  @apply bg-neutral-100 border border-neutral-200 dark:bg-neutral-800 dark:border-neutral-600 rounded px-1 py-0.5 font-mono text-sm;
+}
+
+article pre {
+  @apply py-4 px-8 -mx-3.5 md:-mx-8 overflow-x-auto border border-neutral-200 dark:border-neutral-600;
+}
+
+article hr {
+  @apply border-neutral-200 dark:border-neutral-600;
+}
+
+article table {
+  @apply text-sm -mx-3.5 md:-mx-8 text-left;
+}
+
+article th {
+  @apply px-4 py-2 font-bold border-b border-black dark:border-neutral-200;
+}
+
+article td {
+  @apply px-4 py-2 border-b border-neutral-200 text-neutral-500 dark:text-neutral-300 dark:border-neutral-600;
+}
+
+article tr:last-child td {
+  @apply border-b-0;
+}
+
+article sup > a {
+  @apply font-mono scroll-mt-16;
+}
+
+article sup > a::before {
+  content: "[";
+}
+
+article sup > a::after {
+  content: "]";
+}

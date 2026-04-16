@@ -1,0 +1,28 @@
+---
+import type { HTMLAttributes } from "astro/types";
+type Props = HTMLAttributes<"a">;
+const { href, class: className, ...props } = Astro.props;
+
+const normalizePath = (path: string) => path.replace(/\/+$/, "") || "/";
+const currentPath = normalizePath(Astro.url.pathname);
+const normalizedHref = typeof href === "string" ? normalizePath(href) : null;
+const isActive = normalizedHref
+    ? normalizedHref === "/"
+        ? currentPath === "/"
+        : currentPath === normalizedHref ||
+          currentPath.startsWith(`${normalizedHref}/`)
+    : false;
+---
+
+<a
+    href={href}
+    aria-current={isActive ? "page" : undefined}
+    class:list={[
+        "rounded-sm border border-neutral-200 bg-neutral-50 px-1.25 py-0.5 hover:underline sm:border-none sm:bg-transparent dark:border-neutral-600 dark:bg-neutral-900",
+        isActive && "underline",
+        className,
+    ]}
+    {...props}
+>
+    <slot />
+</a>

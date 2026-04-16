@@ -1,0 +1,62 @@
+---
+import "../styles/global.css";
+import { SITE_TITLE, SITE_TITLE_ZH_EN } from "../consts";
+import type { ImageMetadata } from "astro";
+import FallbackImage from "../content/fallback.webp";
+
+interface Props {
+    title: string;
+    description: string;
+    cover?: ImageMetadata;
+}
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const { title, description, cover = FallbackImage } = Astro.props;
+const PAGE_TITLE = title ? `${title}` : SITE_TITLE_ZH_EN;
+const isPostDetailPage = /^\/posts\/.+/.test(Astro.url.pathname);
+const ogType = isPostDetailPage ? "article" : "website";
+---
+
+<!-- Global Metadata -->
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+<link
+    rel="alternate"
+    type="application/rss+xml"
+    title={SITE_TITLE}
+    href={new URL("rss.xml", Astro.site)}
+/>
+<meta name="generator" content={Astro.generator} />
+
+<!-- Icons -->
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-title" content="周鲸鱼" />
+<link rel="manifest" href="/site.webmanifest" />
+
+<!-- Safari Theme Color-->
+<meta name="theme-color" content="#fff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#000" media="(prefers-color-scheme: dark)" />
+
+<!-- Canonical URL -->
+<link rel="canonical" href={canonicalURL} />
+
+<!-- Primary Meta Tags -->
+<title>{PAGE_TITLE}</title>
+<meta name="title" content={PAGE_TITLE} />
+<meta name="description" content={description} />
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content={ogType} />
+<meta property="og:url" content={canonicalURL} />
+<meta property="og:title" content={PAGE_TITLE} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={new URL(cover.src, Astro.url)} />
+
+<!-- Twitter -->
+<meta property="twitter:card" content="summary_large_image" />
+<meta property="twitter:url" content={canonicalURL} />
+<meta property="twitter:title" content={PAGE_TITLE} />
+<meta property="twitter:description" content={description} />
+<meta property="twitter:image" content={new URL(cover.src, Astro.url)} />

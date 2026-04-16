@@ -1,0 +1,26 @@
+---
+import { Image } from "astro:assets";
+import Logo from "/public/logo.png";
+import HeaderLink from "./HeaderLink.astro";
+---
+
+<header class="border-b border-neutral-200 dark:border-neutral-600">
+    <nav
+        class="mx-auto flex h-10 max-w-[68ch] items-center justify-center gap-2 px-2 sm:justify-start"
+    >
+        <a href="/" class="flex h-full shrink-0 items-center py-1">
+            <Image
+                src={Logo}
+                width={200}
+                alt="周鲸鱼"
+                class="h-full w-auto object-contain dark:invert"
+            />
+        </a>
+        <div class="flex gap-2 text-sm underline-offset-4">
+            <HeaderLink href="/">首页</HeaderLink>
+            <HeaderLink href="/posts">文章</HeaderLink>
+            <HeaderLink href="/watercolours">水彩</HeaderLink>
+            <HeaderLink href="/links">链接</HeaderLink>
+        </div>
+    </nav>
+</header>

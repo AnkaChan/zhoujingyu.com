@@ -1,0 +1,63 @@
+---
+import PageLayout from "../layouts/PageLayout.astro";
+
+interface Link {
+    title: string;
+    desc: string;
+    url: string;
+}
+
+const links: Link[] = [
+    {
+        title: "MEOW VPS",
+        desc: "VPS 相关的一切和碎碎念",
+        url: "meowvps.com",
+    },
+    {
+        title: "loli's diary",
+        desc: "关于学习和生活的日记碎碎念",
+        url: "blog.lolifamily.js.org",
+    },
+];
+---
+
+<PageLayout
+    title="链接｜周鲸鱼"
+    description="指向朋友的链接，与指向相关站点的链接。"
+>
+    <div class="mx-auto w-full">
+        <h1 class="my-8 text-center text-2xl">友情链接</h1>
+
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            {
+                links.map((link) => (
+                    <a
+                        href={`https://${link.url}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="group relative flex items-center gap-4 rounded-md border border-neutral-200 p-5 dark:border-neutral-600"
+                    >
+                        <div class="flex h-14 w-14 items-center justify-center rounded-md bg-white">
+                            <img
+                                src={`https://www.google.com/s2/favicons?domain=${link.url}&sz=128`}
+                                class="rounded-md object-contain"
+                                alt={`${link.title} icon`}
+                                loading="lazy"
+                                decoding="async"
+                            />
+                        </div>
+
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2">
+                                <h2 class="truncate text-xl">{link.title}</h2>
+                            </div>
+                            <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400/80">
+                                {link.desc}
+                            </p>
+                        </div>
+                    </a>
+                ))
+            }
+        </div>
+    </div>
+</PageLayout>
