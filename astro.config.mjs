@@ -5,13 +5,12 @@ import tailwindcss from "@tailwindcss/vite";
 import rehypeSlug from "rehype-slug";
 import rehypeTitleFigure from "rehype-title-figure";
 import rehypeCallouts from "rehype-callouts";
-import mdx from "@astrojs/mdx";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 
 // https://astro.build/config
 export default defineConfig({
     site: "https://zhoujingyu.com",
-    integrations: [sitemap(), mdx()],
+    integrations: [sitemap()],
     vite: {
         plugins: [tailwindcss()],
     },
