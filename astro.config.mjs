@@ -24,7 +24,7 @@ export default defineConfig({
         remarkPlugins: [],
         rehypePlugins: [
             rehypeSlug,
-            // @ts-ignore
+            // @ts-expect-error
             rehypeTitleFigure,
             [rehypeCallouts, {theme: "github"}],
             [rehypeAutolinkHeadings, { behavior: "append", content: {type: "text", value: "#",}}],

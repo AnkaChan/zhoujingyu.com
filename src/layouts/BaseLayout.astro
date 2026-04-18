@@ -4,11 +4,13 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import type { ImageMetadata } from "astro";
 
-const { title, description, cover } = Astro.props as {
+interface Props {
     title: string;
     description: string;
     cover?: ImageMetadata;
-};
+}
+
+const { title, description, cover } = Astro.props;
 ---
 
 <html lang="zh-Hans">
