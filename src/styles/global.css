@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import 'rehype-callouts/theme/github';
 
 html{ scroll-behavior: smooth; }
 
