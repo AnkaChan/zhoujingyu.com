@@ -1,0 +1,50 @@
+---
+import PageLayout from "../layouts/PageLayout.astro";
+import { getCollection } from "astro:content";
+import FormattedDate from "../components/FormattedDate.astro";
+import { Image } from "astro:assets";
+
+const posts = (await getCollection("posts")).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const firstPostWithCover = posts.find((post) => post.data.cover);
+---
+
+<PageLayout
+    description="Zhou Jingyu 的文章归档页面，记录编程、服务器、与水彩相关内容。"
+    title="Writings — Zhou Jingyu"
+>
+    <h1 class="sr-only">Writings</h1>
+    <ul class="space-y-12 pt-8 sm:pt-12">
+        {
+            posts.map((post) => (
+                <li>
+                    <a
+                        href={`/posts/${post.id}/`}
+                        class="-m-3 block p-3 transition-opacity duration-150 ease-out [-webkit-tap-highlight-color:transparent] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-blue-600 active:opacity-60 motion-reduce:transition-none"
+                    >
+                        {post.data.cover && (
+                            <div class="-mx-4 mb-4 md:mx-0">
+                                <Image
+                                    src={post.data.cover}
+                                    alt=""
+                                    priority={
+                                        post.id === firstPostWithCover?.id
+                                    }
+                                    sizes="min(100vw, 600px)"
+                                    class="w-full"
+                                />
+                            </div>
+                        )}
+                        <h2 class="text-2xl leading-tight font-medium tracking-tight">
+                            {post.data.title}
+                        </h2>
+                        <div class="mt-1 font-mono text-sm text-neutral-500 dark:text-neutral-400">
+                            <FormattedDate date={post.data.pubDate} />
+                        </div>
+                    </a>
+                </li>
+            ))
+        }
+    </ul>
+</PageLayout>

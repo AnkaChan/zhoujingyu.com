@@ -1,7 +1,11 @@
 ---
 import type { HTMLAttributes } from "astro/types";
-type Props = HTMLAttributes<"a">;
-const { href, class: className, ...props } = Astro.props;
+
+type Props = HTMLAttributes<"a"> & {
+    mobile?: boolean;
+};
+
+const { href, mobile = false, class: className, ...props } = Astro.props;
 
 const normalizePath = (path: string) => path.replace(/\/+$/, "") || "/";
 const currentPath = normalizePath(Astro.url.pathname);
@@ -18,8 +22,10 @@ const isActive = normalizedHref
     href={href}
     aria-current={isActive ? "page" : undefined}
     class:list={[
-        "rounded-sm border border-neutral-200 bg-neutral-50 px-1.25 py-0.5 hover:underline sm:border-none sm:bg-transparent dark:border-neutral-600 dark:bg-neutral-900",
-        isActive && "underline",
+        "inline-flex items-center transition duration-150 ease-out [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-neutral-900/45 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 dark:focus-visible:outline-neutral-100/55",
+        mobile
+            ? "min-h-12 w-full justify-start rounded-sm px-3 text-base leading-none not-aria-[current=page]:opacity-60 not-aria-[current=page]:hover:opacity-100 active:opacity-40 dark:text-neutral-100"
+            : "min-h-11 justify-center px-3 text-sm leading-none not-aria-[current=page]:opacity-60 not-aria-[current=page]:hover:opacity-100 active:opacity-40",
         className,
     ]}
     {...props}

@@ -1,37 +1,200 @@
 ---
 import { Image } from "astro:assets";
+import type { MarkdownHeading } from "astro";
 import type { CollectionEntry } from "astro:content";
 import BaseLayout from "./BaseLayout.astro";
 import FormattedDate from "../components/FormattedDate.astro";
+import SiteGrid from "../components/SiteGrid.astro";
+import { SITE_TITLE } from "../consts";
 
-type Props = CollectionEntry<"posts">["data"];
+type Props = CollectionEntry<"posts">["data"] & {
+    headings?: MarkdownHeading[];
+};
 
-const { title, description, pubDate, cover } = Astro.props;
+const { title, description, pubDate, cover, headings = [] } = Astro.props;
+const tocHeadings = headings.filter((heading) => heading.depth === 2);
+const hasToc = tocHeadings.length > 0;
+
+const tocListClasses = "grid gap-1";
+const tocLinkClasses =
+    "flex items-center py-1 leading-snug text-neutral-500 transition-colors duration-150 ease-out hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:opacity-60 aria-[current=location]:font-medium aria-[current=location]:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100 dark:aria-[current=location]:text-neutral-100 motion-reduce:transition-none";
 ---
 
-<BaseLayout title={title} description={description} cover={cover}>
-    <article class="mx-auto max-w-[70ch] px-4 md:px-[2.5ch]">
-        <div>
+<BaseLayout
+    title={`${title} — ${SITE_TITLE}`}
+    description={description}
+    cover={cover}
+>
+    <SiteGrid as="article">
+        <header class="contents">
+            <div
+                class="col-span-full pt-12 pb-12 text-center sm:pt-16 sm:pb-16 lg:col-start-3 lg:col-end-11 lg:pt-24"
+            >
+                <div
+                    class="mb-6 flex items-center justify-center gap-2 text-sm font-medium tracking-wide text-neutral-500 dark:text-neutral-400"
+                >
+                    <FormattedDate date={pubDate} />
+                    <span aria-hidden="true">·</span>
+                    <a
+                        href="/writings"
+                        class="-my-3 inline-flex min-h-11 items-center transition duration-150 ease-out hover:text-neutral-900 hover:underline hover:underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:scale-95 active:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100 dark:hover:text-neutral-100"
+                        >Writings</a
+                    >
+                </div>
+                <h1
+                    class="mx-auto max-w-4xl text-4xl leading-none font-semibold tracking-tight text-balance text-neutral-900 sm:text-5xl lg:text-6xl xl:text-7xl dark:text-neutral-100"
+                >
+                    {title}
+                </h1>
+            </div>
+
             {
                 cover && (
-                    <div class="-mx-4 md:mx-0">
+                    <div class="col-span-full -mx-4 sm:-mx-6 lg:col-start-2 lg:col-end-12 lg:mx-0">
                         <Image
                             width={cover.width}
                             height={cover.height}
                             src={cover}
-                            alt="Cover"
-                            class="mb-4 w-full"
+                            alt=""
+                            loading="eager"
+                            fetchpriority="high"
+                            sizes="min(100vw, 1011px)"
+                            class="h-auto w-full"
                         />
                     </div>
                 )
             }
-            <h1 class="text-2xl">
-                {title}
-            </h1>
-            <div class="mb-4 font-mono text-sm text-neutral-500">
-                <FormattedDate date={pubDate} />
+        </header>
+
+        <div
+            class="col-span-full mt-12 grid grid-cols-1 gap-x-4 sm:mt-16 lg:mt-28 lg:grid-cols-subgrid"
+        >
+            {
+                hasToc && (
+                    <aside class="hidden min-w-0 lg:col-start-1 lg:col-end-3 lg:row-start-1 lg:block">
+                        <nav
+                            aria-label="On this page"
+                            class="sticky top-24 max-h-[calc(100dvh-7rem)] scrollbar-thin overflow-y-auto overscroll-contain"
+                        >
+                            <ol class={tocListClasses}>
+                                {tocHeadings.map((heading, index) => (
+                                    <li>
+                                        <a
+                                            href={`#${heading.slug}`}
+                                            class:list={[
+                                                tocLinkClasses,
+                                                "min-h-7 text-xs",
+                                            ]}
+                                            data-toc-link
+                                            aria-current={
+                                                index === 0
+                                                    ? "location"
+                                                    : undefined
+                                            }
+                                        >
+                                            {heading.text}
+                                        </a>
+                                    </li>
+                                ))}
+                            </ol>
+                        </nav>
+                    </aside>
+                )
+            }
+
+            <div
+                class="grid min-w-0 grid-cols-1 lg:col-start-3 lg:col-end-11 lg:row-start-1 lg:grid-cols-subgrid"
+            >
+                {
+                    hasToc && (
+                        <details class="mobile-toc group col-span-full mb-10 border-y border-neutral-300 lg:hidden dark:border-neutral-700">
+                            <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between text-sm font-semibold after:text-xl after:font-normal after:content-['+'] group-open:after:content-['−'] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-600 [&::-webkit-details-marker]:hidden">
+                                On this page
+                            </summary>
+                            <ol class:list={[tocListClasses, "pb-3"]}>
+                                {tocHeadings.map((heading, index) => (
+                                    <li>
+                                        <a
+                                            href={`#${heading.slug}`}
+                                            class:list={[
+                                                tocLinkClasses,
+                                                "min-h-11 px-1 text-sm",
+                                            ]}
+                                            data-toc-link
+                                            aria-current={
+                                                index === 0
+                                                    ? "location"
+                                                    : undefined
+                                            }
+                                        >
+                                            {heading.text}
+                                        </a>
+                                    </li>
+                                ))}
+                            </ol>
+                        </details>
+                    )
+                }
+                <div
+                    class="post-content grid min-w-0 grid-cols-1 lg:col-span-full lg:grid-cols-subgrid"
+                >
+                    <slot />
+                </div>
             </div>
         </div>
-        <slot />
-    </article>
+    </SiteGrid>
 </BaseLayout>
+
+<script>
+    const tocLinks = Array.from(
+        document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]"),
+    );
+
+    const setActiveHeading = (id: string) => {
+        tocLinks.forEach((link) => {
+            if (link.getAttribute("href") === `#${id}`) {
+                link.setAttribute("aria-current", "location");
+            } else {
+                link.removeAttribute("aria-current");
+            }
+        });
+    };
+
+    const initialHash = decodeURIComponent(window.location.hash);
+    const initialLink = tocLinks.find(
+        (link) => link.getAttribute("href") === initialHash,
+    );
+    if (initialLink) setActiveHeading(initialHash.slice(1));
+
+    const observedHeadings = Array.from(
+        new Set(
+            tocLinks
+                .map((link) => link.getAttribute("href"))
+                .filter((href): href is string => Boolean(href))
+                .map((href) => document.getElementById(href.slice(1)))
+                .filter((heading): heading is HTMLElement => heading !== null),
+        ),
+    );
+
+    if ("IntersectionObserver" in window && observedHeadings.length > 0) {
+        const observer = new IntersectionObserver(
+            (entries) => {
+                const visibleHeading = entries.find(
+                    (entry) => entry.isIntersecting,
+                );
+                if (visibleHeading?.target.id) {
+                    setActiveHeading(visibleHeading.target.id);
+                }
+            },
+            { rootMargin: "-14% 0px -76% 0px" },
+        );
+
+        observedHeadings.forEach((heading) => observer.observe(heading));
+    }
+
+    document.querySelectorAll(".mobile-toc [data-toc-link]").forEach((link) => {
+        link.addEventListener("click", () => {
+            link.closest("details")?.removeAttribute("open");
+        });
+    });
+</script>

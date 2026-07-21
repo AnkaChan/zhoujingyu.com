@@ -1,0 +1,17 @@
+---
+import type { HTMLTag, Polymorphic } from "astro/types";
+
+type Props<Tag extends HTMLTag> = Polymorphic<{ as: Tag }>;
+
+const { as: Tag, class: className, ...props } = Astro.props;
+---
+
+<Tag
+    class:list={[
+        "mx-auto grid max-w-7xl grid-cols-1 gap-x-4 px-4 sm:px-6 lg:grid-cols-12 lg:px-8",
+        className,
+    ]}
+    {...props}
+>
+    <slot />
+</Tag>

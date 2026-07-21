@@ -1,0 +1,21 @@
+---
+import { type CollectionEntry, getCollection, render } from "astro:content";
+import WorkLayout from "../../layouts/WorkLayout.astro";
+
+export async function getStaticPaths() {
+    const works = await getCollection("works");
+    return works.map((work) => ({
+        params: { slug: work.id.replace(/\/index$/, "") },
+        props: work,
+    }));
+}
+
+type Props = CollectionEntry<"works">;
+
+const work = Astro.props;
+const { Content, headings } = await render(work);
+---
+
+<WorkLayout {...work.data} {headings}>
+    <Content />
+</WorkLayout>

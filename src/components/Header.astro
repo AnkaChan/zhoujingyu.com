@@ -1,26 +1,389 @@
 ---
-import { Image } from "astro:assets";
-import Logo from "/public/logo.png";
 import HeaderLink from "./HeaderLink.astro";
 ---
 
-<header class="border-b border-neutral-200 dark:border-neutral-600">
+<header
+    class="sticky top-0 z-40 bg-white/80 text-neutral-900 backdrop-blur-xl backdrop-saturate-150 dark:bg-neutral-900/80 dark:text-neutral-100 transparency-reduce:bg-white transparency-reduce:backdrop-blur-none transparency-reduce:backdrop-saturate-100 transparency-reduce:dark:bg-neutral-900"
+    data-site-header
+>
     <nav
-        class="mx-auto flex h-10 max-w-[68ch] items-center justify-center gap-2 px-2 sm:justify-start"
+        class="relative z-20 mx-auto flex min-h-12 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8"
+        aria-label="Main navigation"
     >
-        <a href="/" class="flex h-full shrink-0 items-center py-1">
-            <Image
-                src={Logo}
-                width={200}
-                alt="周鲸鱼"
-                class="h-full w-auto object-contain dark:invert"
-            />
-        </a>
-        <div class="flex gap-2 text-sm underline-offset-4">
-            <HeaderLink href="/">首页</HeaderLink>
-            <HeaderLink href="/posts">文章</HeaderLink>
-            <HeaderLink href="/watercolours">水彩</HeaderLink>
-            <HeaderLink href="/links">链接</HeaderLink>
+        <a
+            href="/"
+            class="inline-flex min-h-11 items-center rounded-sm text-xl leading-none tracking-tight transition duration-150 ease-out [-webkit-tap-highlight-color:transparent] hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-neutral-900/45 active:scale-95 active:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100 dark:focus-visible:outline-neutral-100/55"
+            ><span>Zhou <b>Jingyu</b></span></a
+        >
+
+        <div class="hidden items-center gap-0.5 sm:flex">
+            <HeaderLink href="/writings">Writings</HeaderLink>
+            <HeaderLink href="/paintings">Paintings</HeaderLink>
+            <HeaderLink href="/links">Links</HeaderLink>
         </div>
+
+        <details class="group sm:hidden" data-nav-menu>
+            <summary
+                aria-label="Navigation menu"
+                aria-controls="mobile-navigation"
+                class="flex size-11 cursor-pointer list-none items-center justify-center rounded-md transition duration-150 ease-out [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-neutral-900/45 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 dark:focus-visible:outline-neutral-100/55 [&::-webkit-details-marker]:hidden"
+            >
+                <svg
+                    aria-hidden="true"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    class="size-5"
+                >
+                    <path
+                        d="M 4 7 L 10 13 L 16 7"
+                        data-nav-chevron
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"></path>
+                </svg>
+            </summary>
+
+            <div
+                id="mobile-navigation"
+                class="nav-menu absolute inset-x-0 top-full z-20 overflow-hidden bg-white p-2 dark:bg-neutral-900"
+            >
+                <div class="nav-menu-links grid gap-1">
+                    <div class="nav-menu-link">
+                        <HeaderLink href="/writings" mobile>Writings</HeaderLink>
+                    </div>
+                    <div class="nav-menu-link">
+                        <HeaderLink href="/paintings" mobile
+                            >Paintings</HeaderLink
+                        >
+                    </div>
+                    <div class="nav-menu-link">
+                        <HeaderLink href="/links" mobile>Links</HeaderLink>
+                    </div>
+                </div>
+            </div>
+        </details>
     </nav>
+    <button
+        type="button"
+        class="nav-backdrop absolute inset-x-0 top-full z-10 h-[calc(100dvh-100%)] sm:hidden"
+        aria-hidden="true"
+        tabindex="-1"
+        data-nav-backdrop></button>
 </header>
+
+<script>
+    document
+        .querySelectorAll<HTMLDetailsElement>("[data-nav-menu]")
+        .forEach((menu) => {
+            const summary = menu.querySelector("summary");
+            const header = menu.closest<HTMLElement>("[data-site-header]");
+            const backdrop = header?.querySelector<HTMLButtonElement>(
+                "[data-nav-backdrop]",
+            );
+            const background = document.querySelectorAll<HTMLElement>(
+                "[data-skip-link], main, footer",
+            );
+            const brandLink = header?.querySelector<HTMLElement>("nav > a");
+            const chevron =
+                summary?.querySelector<SVGPathElement>("[data-nav-chevron]");
+            const reducedMotion = window.matchMedia(
+                "(prefers-reduced-motion: reduce)",
+            );
+            let chevronProgress = menu.open ? 1 : 0;
+            let chevronVelocity = 0;
+            let chevronFrame: number | undefined;
+
+            const renderChevron = (progress: number) => {
+                const outerY = 7 + 6 * progress;
+                const pointY = 13 - 6 * progress;
+                chevron?.setAttribute(
+                    "d",
+                    `M 4 ${outerY} L 10 ${pointY} L 16 ${outerY}`,
+                );
+            };
+
+            const animateChevron = (isOpen: boolean) => {
+                const target = isOpen ? 1 : 0;
+                if (chevronFrame !== undefined) {
+                    window.cancelAnimationFrame(chevronFrame);
+                }
+
+                if (reducedMotion.matches || chevronProgress === target) {
+                    chevronProgress = target;
+                    chevronVelocity = 0;
+                    renderChevron(chevronProgress);
+                    return;
+                }
+
+                const start = chevronProgress;
+                const initialVelocity = chevronVelocity;
+                const startedAt = performance.now();
+                const duration = isOpen ? 460 : 160;
+                const omega = 7.5 / (duration / 1000);
+                const offset = start - target;
+                const velocityTerm = initialVelocity + omega * offset;
+
+                const tick = (now: number) => {
+                    const elapsed = Math.min(
+                        (now - startedAt) / 1000,
+                        duration / 1000,
+                    );
+                    const decay = Math.exp(-omega * elapsed);
+
+                    chevronProgress =
+                        target + (offset + velocityTerm * elapsed) * decay;
+                    chevronVelocity =
+                        (initialVelocity - omega * velocityTerm * elapsed) *
+                        decay;
+                    renderChevron(chevronProgress);
+
+                    if (elapsed < duration / 1000) {
+                        chevronFrame = window.requestAnimationFrame(tick);
+                    } else {
+                        chevronProgress = target;
+                        chevronVelocity = 0;
+                        renderChevron(chevronProgress);
+                    }
+                };
+
+                chevronFrame = window.requestAnimationFrame(tick);
+            };
+
+            const syncState = (isOpen: boolean) => {
+                const panel = menu.querySelector("#mobile-navigation");
+                header?.toggleAttribute("data-nav-open", isOpen);
+                document.body.toggleAttribute("data-mobile-nav-open", isOpen);
+                if (isOpen) {
+                    panel?.setAttribute("role", "dialog");
+                    panel?.setAttribute("aria-modal", "true");
+                } else {
+                    panel?.removeAttribute("role");
+                    panel?.removeAttribute("aria-modal");
+                }
+                brandLink?.toggleAttribute("inert", isOpen);
+                background.forEach((element) => {
+                    element.toggleAttribute("inert", isOpen);
+                });
+                animateChevron(isOpen);
+            };
+
+            let closeTimer: number | undefined;
+
+            const openMenu = () => {
+                window.clearTimeout(closeTimer);
+                menu.classList.remove("nav-closing");
+                if (!menu.open) menu.open = true;
+                syncState(true);
+            };
+
+            const closeMenu = ({ focus = false }: { focus?: boolean } = {}) => {
+                window.clearTimeout(closeTimer);
+                syncState(false);
+                if (reducedMotion.matches) {
+                    menu.open = false;
+                } else {
+                    // 面板收起动画结束后才移除 open，否则 details 内容会瞬间消失
+                    menu.classList.add("nav-closing");
+                    closeTimer = window.setTimeout(() => {
+                        menu.open = false;
+                        menu.classList.remove("nav-closing");
+                    }, 230);
+                }
+                if (focus) summary?.focus();
+            };
+
+            summary?.addEventListener("click", (event) => {
+                event.preventDefault();
+                if (menu.open && !menu.classList.contains("nav-closing")) {
+                    closeMenu();
+                } else {
+                    openMenu();
+                }
+            });
+            backdrop?.addEventListener("click", () => closeMenu());
+
+            document.addEventListener("keydown", (event) => {
+                if (event.key === "Escape" && menu.open) {
+                    closeMenu({ focus: true });
+                    return;
+                }
+
+                if (event.key !== "Tab" || !menu.open) return;
+
+                const focusableElements = Array.from(
+                    menu.querySelectorAll<HTMLElement>(
+                        "summary, #mobile-navigation a[href]",
+                    ),
+                );
+                const first = focusableElements[0];
+                const last = focusableElements.at(-1);
+                const activeElement = document.activeElement;
+
+                if (
+                    event.shiftKey &&
+                    (activeElement === first || !menu.contains(activeElement))
+                ) {
+                    event.preventDefault();
+                    last?.focus();
+                } else if (
+                    !event.shiftKey &&
+                    (activeElement === last || !menu.contains(activeElement))
+                ) {
+                    event.preventDefault();
+                    first?.focus();
+                }
+            });
+
+            window
+                .matchMedia("(min-width: 40rem)")
+                .addEventListener("change", (event) => {
+                    if (event.matches && menu.open) {
+                        closeMenu();
+                    }
+                });
+
+            syncState(false);
+        });
+</script>
+
+<style>
+    header[data-site-header] {
+        transition: background-color 140ms ease-out;
+    }
+
+    header[data-nav-open] {
+        background-color: rgb(255 255 255);
+    }
+
+    .nav-backdrop {
+        visibility: hidden;
+        background: rgb(255 255 255 / 52%);
+        opacity: 0;
+        pointer-events: none;
+        transition:
+            opacity 180ms ease-out,
+            visibility 0s linear 180ms;
+    }
+
+    .nav-menu {
+        visibility: hidden;
+        pointer-events: none;
+        clip-path: inset(0 0 100% 0);
+        transition:
+            clip-path 200ms cubic-bezier(0.22, 1, 0.36, 1) 30ms,
+            visibility 0s linear 230ms;
+    }
+
+    details[open] .nav-menu {
+        visibility: visible;
+        pointer-events: auto;
+        clip-path: inset(0 0 0 0);
+        transition: clip-path 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    details[open].nav-closing .nav-menu {
+        visibility: hidden;
+        clip-path: inset(0 0 100% 0);
+        transition:
+            clip-path 200ms cubic-bezier(0.22, 1, 0.36, 1) 30ms,
+            visibility 0s linear 230ms;
+    }
+
+    .nav-menu-link {
+        opacity: 0;
+        transform: translateY(-0.5rem);
+        transition:
+            opacity 120ms ease-out,
+            transform 140ms cubic-bezier(0.4, 0, 1, 1);
+    }
+
+    [data-nav-open] .nav-backdrop {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+        transition: opacity 180ms ease-out;
+    }
+
+    details[open] .nav-menu-link {
+        opacity: 1;
+        transform: translateY(0);
+        transition:
+            opacity 160ms ease-out,
+            transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    details[open] .nav-menu-link:nth-child(1) {
+        transition-delay: 90ms;
+    }
+
+    details[open] .nav-menu-link:nth-child(2) {
+        transition-delay: 140ms;
+    }
+
+    details[open] .nav-menu-link:nth-child(3) {
+        transition-delay: 190ms;
+    }
+
+    details[open].nav-closing .nav-menu-link {
+        opacity: 0;
+        transform: translateY(-0.5rem);
+        transition:
+            opacity 120ms ease-out,
+            transform 140ms cubic-bezier(0.4, 0, 1, 1);
+    }
+
+    /* details 内容从隐藏变为渲染时过渡不会自动触发，需要起始样式 */
+    @starting-style {
+        details[open] .nav-menu {
+            visibility: hidden;
+            clip-path: inset(0 0 100% 0);
+        }
+
+        details[open] .nav-menu-link {
+            opacity: 0;
+            transform: translateY(-0.5rem);
+        }
+    }
+
+    @media (prefers-color-scheme: dark) {
+        header[data-nav-open] {
+            background-color: rgb(23 23 23);
+        }
+
+        .nav-backdrop {
+            background: rgb(23 23 23 / 62%);
+        }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+        .nav-backdrop {
+            background: rgb(255 255 255 / 90%);
+        }
+    }
+
+    :global(body main),
+    :global(body footer) {
+        transition: filter 180ms ease-out;
+    }
+
+    :global(body[data-mobile-nav-open] main),
+    :global(body[data-mobile-nav-open] footer) {
+        filter: blur(12px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .nav-backdrop,
+        .nav-menu,
+        .nav-menu-links,
+        .nav-menu-link,
+        :global(body main),
+        :global(body footer) {
+            transition: none;
+        }
+
+        .nav-menu {
+            clip-path: none;
+        }
+    }
+</style>

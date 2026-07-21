@@ -1,16 +1,20 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
+import SiteGrid from "../components/SiteGrid.astro";
 
 interface Props {
     title: string;
     description: string;
+    lang?: string;
 }
 
-const { title, description } = Astro.props;
+const { title, description, lang } = Astro.props;
 ---
 
-<BaseLayout title={title} description={description}>
-    <div class="mx-auto max-w-[70ch] px-4 md:px-[2.5ch]">
-        <slot />
-    </div>
+<BaseLayout title={title} description={description} {lang}>
+    <SiteGrid as="div">
+        <div class="col-span-full min-w-0 lg:col-start-4 lg:col-end-10">
+            <slot />
+        </div>
+    </SiteGrid>
 </BaseLayout>
