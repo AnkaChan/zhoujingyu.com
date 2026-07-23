@@ -13,8 +13,21 @@ const { title, description, lang } = Astro.props;
 
 <BaseLayout title={title} description={description} {lang}>
     <SiteGrid as="div">
-        <div class="col-span-full min-w-0 lg:col-start-4 lg:col-end-10">
+        <div class="page-column">
             <slot />
         </div>
     </SiteGrid>
 </BaseLayout>
+
+<style>
+    .page-column {
+        grid-column: 1 / -1;
+        min-width: 0;
+    }
+
+    @media (width >= 64rem) {
+        .page-column {
+            grid-column: 4 / 10;
+        }
+    }
+</style>

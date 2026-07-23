@@ -1,5 +1,7 @@
 ---
 import PageLayout from "../layouts/PageLayout.astro";
+import FormattedDate from "../components/FormattedDate.astro";
+import { getCollection } from "astro:content";
 import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
 
 const education = [
@@ -14,61 +16,79 @@ const education = [
         period: "2022–2026",
     },
 ];
+
+const recentPosts = (await getCollection("posts"))
+    .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+    .slice(0, 3);
+
+const recentPaintings = (await getCollection("works"))
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+    .slice(0, 3)
+    .map((work) => work.id.replace(/\/index$/, ""));
 ---
 
 <PageLayout title={SITE_TITLE} description={SITE_DESCRIPTION} lang="en">
-    <header class="py-8 sm:py-12">
-        <h1
-            class="text-4xl leading-tight font-semibold tracking-tight sm:text-5xl"
-        >
-            About
-        </h1>
-        <p class="mt-5 text-lg leading-relaxed">
+    <header class="about-header">
+        <h1 class="about-title">About</h1>
+        <p class="about-intro">
             Hi, I am Zhou Jingyu / Jingyu Zhou / 周靖宇, currently pursuing a
             master's degree in Computational Mathematics at the School of
             Mathematical Sciences, Dalian University of Technology. My research
             interests include computer vision and computer graphics.
         </p>
-        <div class="mt-5 grid justify-items-start gap-2 text-sm">
+        <div class="contact-list">
             <a
                 href="mailto:zhoujingyu04@mail.dlut.edu.cn"
-                class="text-blue-700 underline-offset-2 hover:underline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-blue-600 dark:text-blue-300 dark:hover:text-blue-200"
+                class="link contact-link"
             >
+                <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="contact-icon"
+                >
+                    <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                    <path d="m22 7-10 5L2 7"></path>
+                </svg>
                 zhoujingyu04@mail.dlut.edu.cn
-            </a>
-            <a
-                href="mailto:zhou@zhoujingyu.com"
-                class="text-blue-700 underline-offset-2 hover:underline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-blue-600 dark:text-blue-300 dark:hover:text-blue-200"
-            >
-                zhou@zhoujingyu.com
             </a>
             <a
                 href="https://github.com/zhojyu"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-blue-700 underline-offset-2 hover:underline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-blue-600 dark:text-blue-300 dark:hover:text-blue-200"
+                class="link contact-link"
             >
+                <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    class="contact-icon"
+                >
+                    <path
+                        d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
+                    ></path>
+                </svg>
                 github.com/zhojyu
             </a>
         </div>
     </header>
 
-    <section>
-        <h2 class="text-sm font-medium text-neutral-500 dark:text-neutral-400">
-            Education
-        </h2>
-        <ol class="mt-5 space-y-6">
+    <section class="about-section">
+        <h2 class="section-title">Education</h2>
+        <ol class="entry-list">
             {
                 education.map((entry) => (
                     <li>
-                        <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-                            <h3 class="font-medium">{entry.degree}</h3>
-                            <p class="shrink-0 font-mono text-sm text-neutral-500 dark:text-neutral-400">
-                                {entry.period}
-                            </p>
+                        <div class="entry-row">
+                            <h3 class="entry-degree">{entry.degree}</h3>
+                            <p class="entry-period">{entry.period}</p>
                         </div>
-                        <p class="mt-1 text-sm">{entry.field}</p>
-                        <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
+                        <p class="entry-field">{entry.field}</p>
+                        <p class="entry-school">
                             School of Mathematical Sciences, Dalian University
                             of Technology
                         </p>
@@ -78,26 +98,190 @@ const education = [
         </ol>
     </section>
 
-    <section class="mt-12">
-        <h2 class="text-sm font-medium text-neutral-500 dark:text-neutral-400">
-            Links
-        </h2>
-        <ul class="mt-5">
+    <section class="about-section">
+        <h2 class="section-title">Recent Writings</h2>
+        <ul class="recent-list">
+            {
+                recentPosts.map((post) => (
+                    <li class="entry-row">
+                        <a href={`/posts/${post.id}/`} class="link entry-name">
+                            {post.data.title}
+                        </a>
+                        <p class="entry-period">
+                            <FormattedDate date={post.data.pubDate} />
+                        </p>
+                    </li>
+                ))
+            }
+        </ul>
+        <a href="/writings" class="link-subtle more-link">
+            More writings<span aria-hidden="true">…</span>
+        </a>
+    </section>
+
+    <section class="about-section">
+        <h2 class="section-title">Recent Paintings</h2>
+        <ul class="recent-list">
+            {
+                recentPaintings.map((slug) => (
+                    <li>
+                        <a href={`/works/${slug}/`} class="link entry-slug">
+                            {slug}
+                        </a>
+                    </li>
+                ))
+            }
+        </ul>
+        <a href="/paintings" class="link-subtle more-link">
+            More paintings<span aria-hidden="true">…</span>
+        </a>
+    </section>
+
+    <section class="about-section">
+        <h2 class="section-title">Links</h2>
+        <ul class="recent-list">
             <li>
                 <a
                     href="https://www.qiaojiemath.com"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="font-medium text-blue-700 underline-offset-2 hover:underline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-blue-600 dark:text-blue-300 dark:hover:text-blue-200"
+                    class="link entry-name"
                     >Qiao Jie | https://www.qiaojiemath.com</a
                 >
             </li>
         </ul>
-        <a
-            href="/links"
-            class="mt-1 inline-flex items-center gap-1 py-2 text-sm text-neutral-500 underline-offset-2 hover:text-blue-700 hover:underline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-blue-600 dark:text-neutral-400 dark:hover:text-blue-300"
-        >
+        <a href="/links" class="link-subtle more-link">
             More links<span aria-hidden="true">…</span>
         </a>
     </section>
 </PageLayout>
+
+<style>
+    .about-header {
+        padding-block: 2rem;
+    }
+
+    .about-title {
+        font-size: 2.25rem;
+        font-weight: 600;
+        letter-spacing: -0.025em;
+        line-height: 1.25;
+    }
+
+    .about-intro {
+        margin-top: 1.25rem;
+        font-size: 1.125rem;
+        line-height: 1.625;
+    }
+
+    .contact-list {
+        display: grid;
+        justify-items: start;
+        gap: 0.5rem;
+        margin-top: 1.25rem;
+        font-weight: 500;
+    }
+
+    .contact-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+    }
+
+    .contact-icon {
+        width: 1rem;
+        height: 1rem;
+        color: var(--text-faint);
+    }
+
+    .about-section + .about-section {
+        margin-top: 3rem;
+    }
+
+    .section-title {
+        color: var(--text-dim);
+        font-size: 0.875rem;
+        font-weight: 500;
+        line-height: 1.25rem;
+    }
+
+    .entry-list {
+        margin-top: 1.25rem;
+
+        > li + li {
+            margin-top: 1.5rem;
+        }
+    }
+
+    .entry-row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .entry-degree {
+        font-weight: 500;
+    }
+
+    .entry-period {
+        flex-shrink: 0;
+        color: var(--text-dim);
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+    }
+
+    .entry-field,
+    .entry-school {
+        margin-top: 0.25rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+    }
+
+    .entry-school {
+        color: var(--text-muted);
+    }
+
+    .recent-list {
+        margin-top: 1.25rem;
+
+        > li + li {
+            margin-top: 0.75rem;
+        }
+    }
+
+    .entry-name {
+        font-weight: 500;
+    }
+
+    .entry-slug {
+        font-family: var(--font-mono);
+    }
+
+    .more-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        margin-top: 0.25rem;
+        padding-block: 0.5rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+    }
+
+    @media (width >= 40rem) {
+        .about-header {
+            padding-block: 3rem;
+        }
+
+        .about-title {
+            font-size: 3rem;
+        }
+
+        .entry-row {
+            flex-direction: row;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+    }
+</style>

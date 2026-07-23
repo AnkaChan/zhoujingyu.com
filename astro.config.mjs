@@ -2,7 +2,6 @@
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import { satteri } from "@astrojs/markdown-satteri";
-import tailwindcss from "@tailwindcss/vite";
 import { imageCaptions } from "./src/plugins/image-captions.mjs";
 
 // https://astro.build/config
@@ -13,9 +12,6 @@ export default defineConfig({
         layout: "constrained",
         breakpoints: [480, 640, 828, 1080, 1280],
         responsiveStyles: false,
-    },
-    vite: {
-        plugins: [tailwindcss()],
     },
     markdown: {
         processor: satteri({

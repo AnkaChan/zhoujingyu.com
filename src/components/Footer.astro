@@ -2,8 +2,19 @@
 const today = new Date();
 ---
 
-<footer class="py-8">
-    <p class="text-center text-sm text-neutral-500 dark:text-neutral-400">
-        &copy; 2021-{today.getFullYear()} Zhou Jingyu. All rights reserved.
-    </p>
+<footer class="site-footer">
+    <p>&copy; 2021-{today.getFullYear()} Zhou Jingyu. All rights reserved.</p>
 </footer>
+
+<style>
+    .site-footer {
+        padding-block: 2rem;
+
+        p {
+            text-align: center;
+            font-size: 0.875rem;
+            line-height: 1.25rem;
+            color: var(--text-dim);
+        }
+    }
+</style>

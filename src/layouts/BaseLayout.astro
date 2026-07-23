@@ -18,16 +18,12 @@ const { title, description, cover, lang = "zh-Hans" } = Astro.props;
     <head>
         <BaseHead {title} {description} {cover} />
     </head>
-    <body
-        class="flex min-h-dvh flex-col bg-white leading-relaxed text-neutral-900 dark:bg-neutral-900 dark:text-neutral-200"
-    >
-        <a
-            data-skip-link
-            class="fixed top-2 left-2 z-50 -translate-y-16 rounded-sm bg-blue-600 px-4 py-2 font-semibold text-white transition-transform duration-150 ease-out focus:translate-y-0 motion-reduce:transition-none"
-            href="#main-content">Skip to content</a
+    <body>
+        <a data-skip-link class="skip-link" href="#main-content"
+            >Skip to content</a
         >
         <Header />
-        <main id="main-content" tabindex="-1" class="my-4 flex-1">
+        <main id="main-content" tabindex="-1">
             <slot />
         </main>
         <Footer />

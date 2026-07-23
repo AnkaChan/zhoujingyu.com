@@ -6,12 +6,30 @@ type Props<Tag extends HTMLTag> = Polymorphic<{ as: Tag }>;
 const { as: Tag, class: className, ...props } = Astro.props;
 ---
 
-<Tag
-    class:list={[
-        "mx-auto grid max-w-7xl grid-cols-1 gap-x-4 px-4 sm:px-6 lg:grid-cols-12 lg:px-8",
-        className,
-    ]}
-    {...props}
->
+<Tag class:list={["site-grid", className]} {...props}>
     <slot />
 </Tag>
+
+<style>
+    .site-grid {
+        display: grid;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+        column-gap: 1rem;
+        margin-inline: auto;
+        max-width: 80rem;
+        padding-inline: 1rem;
+    }
+
+    @media (width >= 40rem) {
+        .site-grid {
+            padding-inline: 1.5rem;
+        }
+    }
+
+    @media (width >= 64rem) {
+        .site-grid {
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            padding-inline: 2rem;
+        }
+    }
+</style>
