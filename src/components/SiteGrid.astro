@@ -1,12 +1,15 @@
 ---
-import type { HTMLTag, Polymorphic } from "astro/types";
+import type { HTMLTag } from "astro/types";
 
-type Props<Tag extends HTMLTag> = Polymorphic<{ as: Tag }>;
+interface Props {
+    as: HTMLTag;
+    class?: string;
+}
 
-const { as: Tag, class: className, ...props } = Astro.props;
+const { as: Tag, class: className }: Props = Astro.props;
 ---
 
-<Tag class:list={["site-grid", className]} {...props}>
+<Tag class:list={["site-grid", className]}>
     <slot />
 </Tag>
 

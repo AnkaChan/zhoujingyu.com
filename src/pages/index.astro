@@ -1,8 +1,10 @@
 ---
 import PageLayout from "../layouts/PageLayout.astro";
 import FormattedDate from "../components/FormattedDate.astro";
-import { getCollection } from "astro:content";
 import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
+import { links } from "../data/links";
+import { getSortedPosts } from "../utils/posts";
+import { getSortedWorks, getWorkSlug } from "../utils/works";
 
 const education = [
     {
@@ -17,14 +19,9 @@ const education = [
     },
 ];
 
-const recentPosts = (await getCollection("posts"))
-    .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-    .slice(0, 3);
+const recentPosts = (await getSortedPosts()).slice(0, 3);
 
-const recentPaintings = (await getCollection("works"))
-    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-    .slice(0, 3)
-    .map((work) => work.id.replace(/\/index$/, ""));
+const recentPaintings = (await getSortedWorks()).slice(0, 3);
 ---
 
 <PageLayout title={SITE_TITLE} description={SITE_DESCRIPTION} lang="en">
@@ -123,13 +120,16 @@ const recentPaintings = (await getCollection("works"))
         <h2 class="section-title">Recent Paintings</h2>
         <ul class="recent-list">
             {
-                recentPaintings.map((slug) => (
-                    <li>
-                        <a href={`/works/${slug}/`} class="link entry-slug">
-                            {slug}
-                        </a>
-                    </li>
-                ))
+                recentPaintings.map((work) => {
+                    const slug = getWorkSlug(work.id);
+                    return (
+                        <li>
+                            <a href={`/works/${slug}/`} class="link entry-slug">
+                                {work.data.title ?? slug}
+                            </a>
+                        </li>
+                    );
+                })
             }
         </ul>
         <a href="/paintings" class="link-subtle more-link">
@@ -140,15 +140,20 @@ const recentPaintings = (await getCollection("works"))
     <section class="about-section">
         <h2 class="section-title">Links</h2>
         <ul class="recent-list">
-            <li>
-                <a
-                    href="https://www.qiaojiemath.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="link entry-name"
-                    >Qiao Jie | https://www.qiaojiemath.com</a
-                >
-            </li>
+            {
+                links.slice(0, 3).map((link) => (
+                    <li>
+                        <a
+                            href={`https://${link.url}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="link entry-name"
+                        >
+                            {link.title} | {link.url}
+                        </a>
+                    </li>
+                ))
+            }
         </ul>
         <a href="/links" class="link-subtle more-link">
             More links<span aria-hidden="true">…</span>
@@ -191,7 +196,7 @@ const recentPaintings = (await getCollection("works"))
     .contact-icon {
         width: 1rem;
         height: 1rem;
-        color: var(--text-faint);
+        color: var(--text-dim);
     }
 
     .about-section + .about-section {

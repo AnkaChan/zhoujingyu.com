@@ -1,5 +1,11 @@
 ---
 import HeaderLink from "./HeaderLink.astro";
+
+const navLinks = [
+    { href: "/writings", label: "Writings" },
+    { href: "/paintings", label: "Paintings" },
+    { href: "/links", label: "Links" },
+];
 ---
 
 <header class="site-header" data-site-header>
@@ -7,50 +13,111 @@ import HeaderLink from "./HeaderLink.astro";
         <a href="/" class="brand"><span>Zhou <b>Jingyu</b></span></a>
 
         <div class="nav-links">
-            <HeaderLink href="/writings">Writings</HeaderLink>
-            <HeaderLink href="/paintings">Paintings</HeaderLink>
-            <HeaderLink href="/links">Links</HeaderLink>
+            {
+                navLinks.map(({ href, label }) => (
+                    <HeaderLink {href}>{label}</HeaderLink>
+                ))
+            }
         </div>
 
-        <details class="nav-details" data-nav-menu>
-            <summary
-                aria-label="Navigation menu"
-                aria-controls="mobile-navigation"
-                class="nav-toggle"
+        <div class="nav-actions">
+            <button
+                type="button"
+                class="theme-toggle"
+                data-theme-toggle
+                aria-label="Theme: system"
+                title="Theme: system"
             >
                 <svg
+                    data-theme-icon="light"
+                    {...{ hidden: true }}
                     aria-hidden="true"
-                    viewBox="0 0 20 20"
+                    viewBox="0 0 24 24"
                     fill="none"
-                    class="nav-chevron"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="theme-icon"
                 >
-                    <path
-                        d="M 4 7 L 10 13 L 16 7"
-                        data-nav-chevron
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"></path>
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path d="M12 2v2"></path>
+                    <path d="M12 20v2"></path>
+                    <path d="m4.93 4.93 1.41 1.41"></path>
+                    <path d="m17.66 17.66 1.41 1.41"></path>
+                    <path d="M2 12h2"></path>
+                    <path d="M20 12h2"></path>
+                    <path d="m6.34 17.66-1.41 1.41"></path>
+                    <path d="m19.07 4.93-1.41 1.41"></path>
                 </svg>
-            </summary>
+                <svg
+                    data-theme-icon="dark"
+                    {...{ hidden: true }}
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="theme-icon"
+                >
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                </svg>
+                <svg
+                    data-theme-icon="system"
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="theme-icon"
+                >
+                    <rect width="20" height="14" x="2" y="3" rx="2"></rect>
+                    <line x1="8" x2="16" y1="21" y2="21"></line>
+                    <line x1="12" x2="12" y1="17" y2="21"></line>
+                </svg>
+            </button>
 
-            <div id="mobile-navigation" class="nav-menu">
-                <div class="nav-menu-links">
-                    <div class="nav-menu-link">
-                        <HeaderLink href="/writings" mobile>Writings</HeaderLink
-                        >
-                    </div>
-                    <div class="nav-menu-link">
-                        <HeaderLink href="/paintings" mobile
-                            >Paintings</HeaderLink
-                        >
-                    </div>
-                    <div class="nav-menu-link">
-                        <HeaderLink href="/links" mobile>Links</HeaderLink>
+            <details class="nav-details" data-nav-menu>
+                <summary
+                    aria-label="Navigation menu"
+                    aria-controls="mobile-navigation"
+                    class="nav-toggle"
+                >
+                    <svg
+                        aria-hidden="true"
+                        viewBox="0 0 20 20"
+                        fill="none"
+                        class="nav-chevron"
+                    >
+                        <path
+                            d="M 4 7 L 10 13 L 16 7"
+                            data-nav-chevron
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"></path>
+                    </svg>
+                </summary>
+
+                <div id="mobile-navigation" class="nav-menu">
+                    <div class="nav-menu-links">
+                        {
+                            navLinks.map(({ href, label }) => (
+                                <div class="nav-menu-link">
+                                    <HeaderLink {href} mobile>
+                                        {label}
+                                    </HeaderLink>
+                                </div>
+                            ))
+                        }
                     </div>
                 </div>
-            </div>
-        </details>
+            </details>
+        </div>
     </nav>
     <button
         type="button"
@@ -70,7 +137,7 @@ import HeaderLink from "./HeaderLink.astro";
                 "[data-nav-backdrop]",
             );
             const background = document.querySelectorAll<HTMLElement>(
-                "[data-skip-link], main, footer",
+                ".skip-link, main, footer",
             );
             const brandLink = header?.querySelector<HTMLElement>("nav > a");
             const chevron =
@@ -171,7 +238,6 @@ import HeaderLink from "./HeaderLink.astro";
                 if (reducedMotion.matches) {
                     menu.open = false;
                 } else {
-                    // 面板收起动画结束后才移除 open，否则 details 内容会瞬间消失
                     menu.classList.add("nav-closing");
                     closeTimer = window.setTimeout(() => {
                         menu.open = false;
@@ -235,6 +301,80 @@ import HeaderLink from "./HeaderLink.astro";
         });
 </script>
 
+<script>
+    type Theme = "light" | "dark" | "system";
+    const STORAGE_KEY = "theme";
+    const root = document.documentElement;
+    const darkMedia = window.matchMedia("(prefers-color-scheme: dark)");
+    const toggle = document.querySelector<HTMLButtonElement>(
+        "[data-theme-toggle]",
+    );
+    const themeColorMetas = Array.from(
+        document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'),
+    );
+    const lightMeta = themeColorMetas.find((meta) =>
+        meta.media.includes("light"),
+    );
+    const darkMeta = themeColorMetas.find((meta) =>
+        meta.media.includes("dark"),
+    );
+
+    const getStoredTheme = (): Theme => {
+        const value = localStorage.getItem(STORAGE_KEY);
+        return value === "light" || value === "dark" ? value : "system";
+    };
+
+    const applyTheme = (theme: Theme) => {
+        if (theme === "system") {
+            delete root.dataset.theme;
+        } else {
+            root.dataset.theme = theme;
+        }
+        const resolved =
+            theme === "system" ? (darkMedia.matches ? "dark" : "light") : theme;
+
+        toggle?.querySelectorAll("svg").forEach((icon) => {
+            icon.toggleAttribute(
+                "hidden",
+                icon.getAttribute("data-theme-icon") !== theme,
+            );
+        });
+        toggle?.setAttribute("aria-label", `Theme: ${theme}`);
+        toggle?.setAttribute("title", `Theme: ${theme}`);
+
+        lightMeta?.setAttribute(
+            "media",
+            resolved === "light" ? "all" : "not all",
+        );
+        darkMeta?.setAttribute(
+            "media",
+            resolved === "dark" ? "all" : "not all",
+        );
+    };
+
+    const NEXT_THEME: Record<Theme, Theme> = {
+        system: "light",
+        light: "dark",
+        dark: "system",
+    };
+
+    toggle?.addEventListener("click", () => {
+        const theme = NEXT_THEME[getStoredTheme()];
+        if (theme === "system") {
+            localStorage.removeItem(STORAGE_KEY);
+        } else {
+            localStorage.setItem(STORAGE_KEY, theme);
+        }
+        applyTheme(theme);
+    });
+
+    darkMedia.addEventListener("change", () => {
+        if (getStoredTheme() === "system") applyTheme("system");
+    });
+
+    applyTheme(getStoredTheme());
+</script>
+
 <style>
     .site-header {
         position: sticky;
@@ -247,7 +387,7 @@ import HeaderLink from "./HeaderLink.astro";
     }
 
     .site-header[data-nav-open] {
-        background-color: rgb(255 255 255);
+        background-color: var(--bg);
     }
 
     .site-nav {
@@ -259,7 +399,6 @@ import HeaderLink from "./HeaderLink.astro";
         max-width: 80rem;
         margin-inline: auto;
         align-items: center;
-        justify-content: space-between;
         gap: 1rem;
         padding-inline: 1rem;
     }
@@ -287,6 +426,47 @@ import HeaderLink from "./HeaderLink.astro";
             outline: 2px solid var(--focus-ring);
             outline-offset: 3px;
         }
+    }
+
+    .nav-actions {
+        display: flex;
+        margin-inline-start: auto;
+        align-items: center;
+        gap: 0.125rem;
+    }
+
+    .theme-toggle {
+        display: flex;
+        width: 2.75rem;
+        height: 2.75rem;
+        cursor: pointer;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.375rem;
+        color: var(--text-dim);
+        transition: all 150ms cubic-bezier(0, 0, 0.2, 1);
+
+        &:hover {
+            color: var(--text-strong);
+        }
+
+        &:active {
+            scale: 0.95;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--focus-ring);
+            outline-offset: 3px;
+        }
+    }
+
+    .theme-icon {
+        width: 1.125rem;
+        height: 1.125rem;
+    }
+
+    .theme-icon[hidden] {
+        display: none;
     }
 
     .nav-links {
@@ -332,7 +512,7 @@ import HeaderLink from "./HeaderLink.astro";
         z-index: 10;
         height: calc(100dvh - 100%);
         visibility: hidden;
-        background: rgb(255 255 255 / 52%);
+        background: var(--backdrop-bg);
         opacity: 0;
         pointer-events: none;
         transition:
@@ -419,7 +599,6 @@ import HeaderLink from "./HeaderLink.astro";
             transform 140ms cubic-bezier(0.4, 0, 1, 1);
     }
 
-    /* details 内容从隐藏变为渲染时过渡不会自动触发，需要起始样式 */
     @starting-style {
         details[open] .nav-menu {
             visibility: hidden;
@@ -453,27 +632,6 @@ import HeaderLink from "./HeaderLink.astro";
         }
     }
 
-    @media (prefers-color-scheme: dark) {
-        .site-header[data-nav-open] {
-            background-color: rgb(23 23 23);
-        }
-
-        .nav-backdrop {
-            background: rgb(23 23 23 / 62%);
-        }
-    }
-
-    @media (prefers-reduced-transparency: reduce) {
-        .site-header {
-            background: var(--bg);
-            backdrop-filter: none;
-        }
-
-        .nav-backdrop {
-            background: rgb(255 255 255 / 90%);
-        }
-    }
-
     :global(body main),
     :global(body footer) {
         transition: filter 180ms ease-out;
@@ -486,7 +644,8 @@ import HeaderLink from "./HeaderLink.astro";
 
     @media (prefers-reduced-motion: reduce) {
         .brand,
-        .nav-toggle {
+        .nav-toggle,
+        .theme-toggle {
             transition: none;
 
             &:active {

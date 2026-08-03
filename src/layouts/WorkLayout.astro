@@ -5,20 +5,15 @@ import BaseLayout from "./BaseLayout.astro";
 import FormattedDate from "../components/FormattedDate.astro";
 import SiteGrid from "../components/SiteGrid.astro";
 import { SITE_TITLE } from "../consts";
+import { getWorkAlt } from "../utils/works";
+import { formatDate } from "../utils/date";
 
 type Props = CollectionEntry<"works">["data"];
 
-const {
-    title,
-    date,
-    medium,
-    description,
-    alt,
-    image,
-} = Astro.props;
-const fallbackTitle = date.toLocaleDateString("en-CA");
+const { title, date, medium, description, image } = Astro.props;
+const fallbackTitle = formatDate(date);
 const pageTitle = title ?? fallbackTitle;
-const imageAlt = alt ?? title ?? `Artwork created on ${fallbackTitle}.`;
+const imageAlt = getWorkAlt(Astro.props);
 ---
 
 <BaseLayout
@@ -43,8 +38,6 @@ const imageAlt = alt ?? title ?? `Artwork created on ${fallbackTitle}.`;
 
             <div class="article-cover-wrap">
                 <Image
-                    width={image.width}
-                    height={image.height}
                     src={image}
                     alt={imageAlt}
                     loading="eager"
@@ -111,23 +104,14 @@ const imageAlt = alt ?? title ?? `Artwork created on ${fallbackTitle}.`;
         font-size: 0.875rem;
         line-height: 1.25rem;
 
-        dt {
-            color: var(--text-dim);
-            font-size: 0.75rem;
-            font-weight: 500;
-            line-height: 1rem;
-            letter-spacing: 0.025em;
-        }
-
         dd {
-            margin-top: 0.25rem;
             color: var(--text-strong);
         }
     }
 
     .work-meta-desc {
         line-height: 1.625;
-        color: var(--text-soft);
+        color: var(--text-muted);
     }
 
     .work-content {

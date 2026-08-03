@@ -1,0 +1,55 @@
+---
+import PageLayout from "../layouts/PageLayout.astro";
+import { SITE_TITLE } from "../consts";
+---
+
+<PageLayout title={`404 — ${SITE_TITLE}`} description="页面不存在">
+    <div class="not-found">
+        <h1 class="not-found-code">404</h1>
+        <p class="not-found-message">Page not found / 页面不存在</p>
+        <a href="/" class="link-subtle not-found-link">
+            Back to home<span aria-hidden="true">…</span>
+        </a>
+    </div>
+</PageLayout>
+
+<style>
+    .not-found {
+        padding-block: 4rem;
+        text-align: center;
+    }
+
+    .not-found-code {
+        color: var(--text-strong);
+        font-family: var(--font-mono);
+        font-size: 4.5rem;
+        font-weight: 600;
+        letter-spacing: -0.025em;
+        line-height: 1;
+    }
+
+    .not-found-message {
+        margin-top: 1rem;
+        color: var(--text-dim);
+        font-size: 1.125rem;
+        line-height: 1.625;
+    }
+
+    .not-found-link {
+        display: inline-flex;
+        margin-top: 2rem;
+        padding-block: 0.5rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+    }
+
+    @media (width >= 40rem) {
+        .not-found {
+            padding-block: 6rem;
+        }
+
+        .not-found-code {
+            font-size: 6rem;
+        }
+    }
+</style>

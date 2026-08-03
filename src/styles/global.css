@@ -1,4 +1,3 @@
-/* ===== 设计令牌 ===== */
 :root {
     color-scheme: light dark;
 
@@ -7,9 +6,7 @@
     --text-strong: light-dark(oklch(20.5% 0 0), oklch(97% 0 0));
     --text-body: light-dark(oklch(20.5% 0 0), oklch(92.2% 0 0));
     --text-muted: light-dark(oklch(43.9% 0 0), oklch(87% 0 0));
-    --text-soft: light-dark(oklch(37.1% 0 0), oklch(87% 0 0));
     --text-dim: light-dark(oklch(55.6% 0 0), oklch(70.8% 0 0));
-    --text-faint: light-dark(oklch(70.8% 0 0), oklch(55.6% 0 0));
     --border: light-dark(oklch(92.2% 0 0), oklch(37.1% 0 0));
     --border-strong: light-dark(oklch(87% 0 0), oklch(37.1% 0 0));
     --code-bg: light-dark(oklch(97% 0 0), oklch(26.9% 0 0));
@@ -20,11 +17,23 @@
     );
     --focus-ring: light-dark(rgb(23 23 23 / 45%), rgb(245 245 245 / 55%));
     --accent: oklch(54.6% 0.245 262.881);
+    --selection: light-dark(
+        oklch(54.6% 0.245 262.881 / 20%),
+        oklch(70.7% 0.165 254.624 / 30%)
+    );
+    --backdrop-bg: light-dark(rgb(255 255 255 / 52%), oklch(20.5% 0 0 / 62%));
     --font-mono:
         ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* ===== 网站基础样式 ===== */
+:root[data-theme="light"] {
+    color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+}
+
 *,
 *::before,
 *::after {
@@ -95,6 +104,22 @@ pre {
     font-size: 1em;
 }
 
+sub,
+sup {
+    position: relative;
+    font-size: 75%;
+    line-height: 0;
+    vertical-align: baseline;
+}
+
+sub {
+    bottom: -0.25em;
+}
+
+sup {
+    top: -0.5em;
+}
+
 hr {
     height: 0;
     color: inherit;
@@ -102,12 +127,8 @@ hr {
     border-top: 1px solid;
 }
 
-img,
-svg {
-    display: block;
-}
-
 img {
+    display: block;
     max-width: 100%;
     height: auto;
 }
@@ -121,10 +142,9 @@ button {
 }
 
 ::selection {
-    background: rgb(0 113 227 / 20%);
+    background: var(--selection);
 }
 
-/* ===== 跳转链接 ===== */
 .skip-link {
     position: fixed;
     top: 0.5rem;
@@ -143,9 +163,6 @@ button {
     }
 }
 
-/* ===== 共享类 ===== */
-
-/* 屏幕阅读器专用文本 */
 .sr-only {
     position: absolute;
     width: 1px;
@@ -158,7 +175,6 @@ button {
     border-width: 0;
 }
 
-/* 下划线淡入动画：link / link-subtle / 卡片标题共用 */
 .link-underline,
 .link,
 .link-subtle,
@@ -181,7 +197,6 @@ button {
     }
 }
 
-/* 内容/动作链接：蓝色，悬停时下划线淡入 */
 .link,
 .post-content a {
     color: var(--link);
@@ -192,7 +207,6 @@ button {
     }
 }
 
-/* 页面导航性质的小链接：中性灰，悬停变深并淡入下划线 */
 .link-subtle {
     color: var(--text-dim);
 
@@ -202,17 +216,36 @@ button {
     }
 }
 
+.astro-code {
+    background-color: var(--code-bg) !important;
+}
+
 @media (prefers-color-scheme: dark) {
-    .astro-code,
-    .astro-code span {
+    :root:not([data-theme="light"]) .astro-code,
+    :root:not([data-theme="light"]) .astro-code span {
         color: var(--shiki-dark) !important;
-        background-color: #000 !important;
     }
 }
 
-/* ===== 文章页布局（posts / works 共用） ===== */
+:root[data-theme="dark"] .astro-code,
+:root[data-theme="dark"] .astro-code span {
+    color: var(--shiki-dark) !important;
+}
+
 .article-header {
     display: contents;
+}
+
+.work-meta dt {
+    color: var(--text-dim);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1rem;
+    letter-spacing: 0.025em;
+}
+
+.work-meta dd {
+    margin-top: 0.25rem;
 }
 
 .article-hero {
@@ -245,7 +278,6 @@ button {
     width: 100%;
 }
 
-/* ===== 正文排版 ===== */
 .post-content {
     display: grid;
     grid-template-columns: repeat(1, minmax(0, 1fr));

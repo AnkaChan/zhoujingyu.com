@@ -1,18 +1,17 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { Image } from "astro:assets";
-import { getCollection } from "astro:content";
 import SiteGrid from "../components/SiteGrid.astro";
 import FormattedDate from "../components/FormattedDate.astro";
+import { formatDate } from "../utils/date";
+import { getSortedWorks, getWorkAlt, getWorkSlug } from "../utils/works";
+import { SITE_TITLE } from "../consts";
 
-const works = (await getCollection("works")).sort(
-    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-);
-const getWorkSlug = (id: string) => id.replace(/\/index$/, "");
+const works = await getSortedWorks();
 ---
 
 <BaseLayout
-    title="Paintings — Zhou Jingyu"
+    title={`Paintings — ${SITE_TITLE}`}
     description="Zhou Jingyu 的绘画与其他创作作品。"
 >
     <SiteGrid as="div">
@@ -24,11 +23,7 @@ const getWorkSlug = (id: string) => id.replace(/\/index$/, "");
                         <Image
                             src={work.data.image}
                             width={1920}
-                            alt={
-                                work.data.alt ??
-                                work.data.title ??
-                                `${work.data.medium ?? "Artwork"} (${work.data.date.toLocaleDateString("en-CA")})`
-                            }
+                            alt={getWorkAlt(work.data)}
                             priority={index === 0}
                             sizes="(min-width: 1024px) 805px, 100vw"
                             class="work-image"
@@ -65,7 +60,7 @@ const getWorkSlug = (id: string) => id.replace(/\/index$/, "");
                             )}
                             <a
                                 href={`/works/${getWorkSlug(work.id)}/`}
-                                aria-label={`More about ${work.data.title ?? `artwork from ${work.data.date.toLocaleDateString("en-CA")}`}`}
+                                aria-label={`More about ${work.data.title ?? `artwork from ${formatDate(work.data.date)}`}`}
                                 class="link-subtle work-more"
                             >
                                 More...
@@ -115,16 +110,7 @@ const getWorkSlug = (id: string) => id.replace(/\/index$/, "");
         gap: 0.75rem;
         color: var(--text-muted);
 
-        dt {
-            color: var(--text-dim);
-            font-size: 0.75rem;
-            font-weight: 500;
-            line-height: 1rem;
-            letter-spacing: 0.025em;
-        }
-
         dd {
-            margin-top: 0.25rem;
             line-height: 1.375;
         }
     }

@@ -1,33 +1,11 @@
 ---
 import PageLayout from "../layouts/PageLayout.astro";
-
-interface Link {
-    title: string;
-    desc: string;
-    url: string;
-}
-
-const links: Link[] = [
-    {
-        title: "MEOW VPS",
-        desc: "VPS 相关的一切和碎碎念",
-        url: "meowvps.com",
-    },
-    {
-        title: "loli's diary",
-        desc: "关于学习和生活的日记碎碎念",
-        url: "blog.lolifamily.js.org",
-    },
-    {
-        title: "Qiao Jie",
-        desc: "Qiao Jie's Homepage",
-        url: "www.qiaojiemath.com",
-    },
-];
+import { links } from "../data/links";
+import { SITE_TITLE } from "../consts";
 ---
 
 <PageLayout
-    title="Links — Zhou Jingyu"
+    title={`Links — ${SITE_TITLE}`}
     description="指向朋友的链接，与指向相关站点的链接。"
 >
     <div>

@@ -5,13 +5,23 @@ import type { CollectionEntry } from "astro:content";
 import BaseLayout from "./BaseLayout.astro";
 import FormattedDate from "../components/FormattedDate.astro";
 import SiteGrid from "../components/SiteGrid.astro";
+import TocList from "../components/TocList.astro";
 import { SITE_TITLE } from "../consts";
 
 type Props = CollectionEntry<"posts">["data"] & {
     headings?: MarkdownHeading[];
 };
 
-const { title, description, pubDate, cover, headings = [] } = Astro.props;
+const {
+    title,
+    description,
+    pubDate,
+    updatedDate,
+    cover,
+    headings = [],
+} = Astro.props;
+const showUpdated =
+    updatedDate !== undefined && updatedDate.valueOf() !== pubDate.valueOf();
 const tocHeadings = headings.filter((heading) => heading.depth === 2);
 const hasToc = tocHeadings.length > 0;
 ---
@@ -26,6 +36,16 @@ const hasToc = tocHeadings.length > 0;
             <div class="article-hero">
                 <div class="post-meta">
                     <FormattedDate date={pubDate} />
+                    {
+                        showUpdated && (
+                            <>
+                                <span aria-hidden="true">·</span>
+                                <span>
+                                    更新于 <FormattedDate date={updatedDate} />
+                                </span>
+                            </>
+                        )
+                    }
                     <span aria-hidden="true">·</span>
                     <a href="/writings" class="link-subtle post-meta-link"
                         >Writings</a
@@ -40,8 +60,6 @@ const hasToc = tocHeadings.length > 0;
                 cover && (
                     <div class="article-cover-wrap">
                         <Image
-                            width={cover.width}
-                            height={cover.height}
                             src={cover}
                             alt=""
                             loading="eager"
@@ -59,24 +77,7 @@ const hasToc = tocHeadings.length > 0;
                 hasToc && (
                     <aside class="toc-sidebar">
                         <nav aria-label="On this page" class="toc-nav">
-                            <ol class="toc-list">
-                                {tocHeadings.map((heading, index) => (
-                                    <li>
-                                        <a
-                                            href={`#${heading.slug}`}
-                                            class="toc-link"
-                                            data-toc-link
-                                            aria-current={
-                                                index === 0
-                                                    ? "location"
-                                                    : undefined
-                                            }
-                                        >
-                                            {heading.text}
-                                        </a>
-                                    </li>
-                                ))}
-                            </ol>
+                            <TocList headings={tocHeadings} />
                         </nav>
                     </aside>
                 )
@@ -87,24 +88,7 @@ const hasToc = tocHeadings.length > 0;
                     hasToc && (
                         <details class="mobile-toc">
                             <summary>On this page</summary>
-                            <ol class="toc-list">
-                                {tocHeadings.map((heading, index) => (
-                                    <li>
-                                        <a
-                                            href={`#${heading.slug}`}
-                                            class="toc-link"
-                                            data-toc-link
-                                            aria-current={
-                                                index === 0
-                                                    ? "location"
-                                                    : undefined
-                                            }
-                                        >
-                                            {heading.text}
-                                        </a>
-                                    </li>
-                                ))}
-                            </ol>
+                            <TocList headings={tocHeadings} />
                         </details>
                     )
                 }
@@ -162,43 +146,10 @@ const hasToc = tocHeadings.length > 0;
         overflow-y: auto;
         overscroll-behavior: contain;
         scrollbar-width: thin;
-        scrollbar-color: light-dark(oklch(87% 0 0), oklch(37.1% 0 0))
-            transparent;
+        scrollbar-color: var(--border-strong) transparent;
     }
 
-    .toc-list {
-        display: grid;
-        gap: 0.25rem;
-    }
-
-    .toc-link {
-        display: flex;
-        align-items: center;
-        padding-block: 0.25rem;
-        color: var(--text-dim);
-        line-height: 1.375;
-        transition: color 150ms cubic-bezier(0, 0, 0.2, 1);
-
-        &:hover {
-            color: var(--text-strong);
-        }
-
-        &:active {
-            opacity: 0.6;
-        }
-
-        &:focus-visible {
-            outline: 2px solid var(--focus-ring);
-            outline-offset: 3px;
-        }
-
-        &[aria-current="location"] {
-            color: var(--text-strong);
-            font-weight: 500;
-        }
-    }
-
-    .toc-sidebar .toc-link {
+    .toc-sidebar :global(.toc-link) {
         min-height: 1.75rem;
         font-size: 0.75rem;
     }
@@ -240,11 +191,11 @@ const hasToc = tocHeadings.length > 0;
             content: "−";
         }
 
-        .toc-list {
+        :global(.toc-list) {
             padding-bottom: 0.75rem;
         }
 
-        .toc-link {
+        :global(.toc-link) {
             min-height: 2.75rem;
             padding-inline: 0.25rem;
             font-size: 0.875rem;
@@ -277,12 +228,6 @@ const hasToc = tocHeadings.length > 0;
 
         .mobile-toc {
             display: none;
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .toc-link {
-            transition: none;
         }
     }
 </style>

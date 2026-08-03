@@ -22,7 +22,6 @@ export const imageCaptions = defineHastPlugin({
             }
 
             const image = structuredClone(node);
-            image.properties = { ...image.properties };
             delete image.properties.title;
 
             ctx.replaceNode(parent, {
