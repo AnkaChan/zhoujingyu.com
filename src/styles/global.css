@@ -34,6 +34,11 @@
     color-scheme: dark;
 }
 
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 180ms;
+}
+
 *,
 *::before,
 *::after {
@@ -205,6 +210,10 @@ button {
         color: var(--link-hover);
         text-decoration-color: currentColor;
     }
+}
+
+.link-underline:hover {
+    text-decoration-color: currentColor;
 }
 
 .link-subtle {

@@ -25,12 +25,11 @@ const navLinks = [
                 type="button"
                 class="theme-toggle"
                 data-theme-toggle
-                aria-label="Theme: system"
-                title="Theme: system"
+                aria-label="Toggle theme"
+                title="Toggle theme"
             >
                 <svg
                     data-theme-icon="light"
-                    {...{ hidden: true }}
                     aria-hidden="true"
                     viewBox="0 0 24 24"
                     fill="none"
@@ -52,7 +51,6 @@ const navLinks = [
                 </svg>
                 <svg
                     data-theme-icon="dark"
-                    {...{ hidden: true }}
                     aria-hidden="true"
                     viewBox="0 0 24 24"
                     fill="none"
@@ -63,21 +61,6 @@ const navLinks = [
                     class="theme-icon"
                 >
                     <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
-                </svg>
-                <svg
-                    data-theme-icon="system"
-                    aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    class="theme-icon"
-                >
-                    <rect width="20" height="14" x="2" y="3" rx="2"></rect>
-                    <line x1="8" x2="16" y1="21" y2="21"></line>
-                    <line x1="12" x2="12" y1="17" y2="21"></line>
                 </svg>
             </button>
 
@@ -302,7 +285,7 @@ const navLinks = [
 </script>
 
 <script>
-    type Theme = "light" | "dark" | "system";
+    type Theme = "light" | "dark";
     const STORAGE_KEY = "theme";
     const root = document.documentElement;
     const darkMedia = window.matchMedia("(prefers-color-scheme: dark)");
@@ -319,28 +302,25 @@ const navLinks = [
         meta.media.includes("dark"),
     );
 
-    const getStoredTheme = (): Theme => {
+    const getStoredTheme = (): Theme | null => {
         const value = localStorage.getItem(STORAGE_KEY);
-        return value === "light" || value === "dark" ? value : "system";
+        return value === "light" || value === "dark" ? value : null;
     };
 
-    const applyTheme = (theme: Theme) => {
-        if (theme === "system") {
-            delete root.dataset.theme;
-        } else {
-            root.dataset.theme = theme;
-        }
-        const resolved =
-            theme === "system" ? (darkMedia.matches ? "dark" : "light") : theme;
+    const getResolvedTheme = (): Theme =>
+        getStoredTheme() ?? (darkMedia.matches ? "dark" : "light");
 
-        toggle?.querySelectorAll("svg").forEach((icon) => {
-            icon.toggleAttribute(
-                "hidden",
-                icon.getAttribute("data-theme-icon") !== theme,
-            );
-        });
-        toggle?.setAttribute("aria-label", `Theme: ${theme}`);
-        toggle?.setAttribute("title", `Theme: ${theme}`);
+    const applyTheme = () => {
+        const stored = getStoredTheme();
+        const resolved = getResolvedTheme();
+        if (stored) {
+            root.dataset.theme = stored;
+        } else {
+            delete root.dataset.theme;
+        }
+
+        toggle?.setAttribute("aria-label", `Theme: ${resolved}`);
+        toggle?.setAttribute("title", `Theme: ${resolved}`);
 
         lightMeta?.setAttribute(
             "media",
@@ -352,27 +332,24 @@ const navLinks = [
         );
     };
 
-    const NEXT_THEME: Record<Theme, Theme> = {
-        system: "light",
-        light: "dark",
-        dark: "system",
-    };
-
     toggle?.addEventListener("click", () => {
-        const theme = NEXT_THEME[getStoredTheme()];
-        if (theme === "system") {
-            localStorage.removeItem(STORAGE_KEY);
+        const theme = getResolvedTheme() === "light" ? "dark" : "light";
+        localStorage.setItem(STORAGE_KEY, theme);
+        const reduceMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+        ).matches;
+        if (reduceMotion || !document.startViewTransition) {
+            applyTheme();
         } else {
-            localStorage.setItem(STORAGE_KEY, theme);
+            document.startViewTransition(() => applyTheme());
         }
-        applyTheme(theme);
     });
 
     darkMedia.addEventListener("change", () => {
-        if (getStoredTheme() === "system") applyTheme("system");
+        if (!getStoredTheme()) applyTheme();
     });
 
-    applyTheme(getStoredTheme());
+    applyTheme();
 </script>
 
 <style>
@@ -383,7 +360,6 @@ const navLinks = [
         background: var(--header-bg);
         color: var(--text-strong);
         backdrop-filter: blur(24px) saturate(150%);
-        transition: background-color 140ms ease-out;
     }
 
     .site-header[data-nav-open] {
@@ -461,12 +437,26 @@ const navLinks = [
     }
 
     .theme-icon {
+        display: none;
         width: 1.125rem;
         height: 1.125rem;
     }
 
-    .theme-icon[hidden] {
-        display: none;
+    :global(html[data-theme="light"]) [data-theme-icon="light"],
+    :global(html[data-theme="dark"]) [data-theme-icon="dark"] {
+        display: block;
+    }
+
+    @media (prefers-color-scheme: light) {
+        :global(html:not([data-theme])) [data-theme-icon="light"] {
+            display: block;
+        }
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :global(html:not([data-theme])) [data-theme-icon="dark"] {
+            display: block;
+        }
     }
 
     .nav-links {

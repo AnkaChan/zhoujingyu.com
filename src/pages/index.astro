@@ -101,7 +101,7 @@ const recentPaintings = (await getSortedWorks()).slice(0, 3);
             {
                 recentPosts.map((post) => (
                     <li class="entry-row">
-                        <a href={`/posts/${post.id}/`} class="link entry-name">
+                        <a href={`/posts/${post.id}/`} class="link-underline entry-name">
                             {post.data.title}
                         </a>
                         <p class="entry-period">
@@ -124,7 +124,7 @@ const recentPaintings = (await getSortedWorks()).slice(0, 3);
                     const slug = getWorkSlug(work.id);
                     return (
                         <li>
-                            <a href={`/works/${slug}/`} class="link entry-slug">
+                            <a href={`/works/${slug}/`} class="link-underline entry-slug">
                                 {work.data.title ?? slug}
                             </a>
                         </li>
@@ -163,7 +163,7 @@ const recentPaintings = (await getSortedWorks()).slice(0, 3);
 
 <style>
     .about-header {
-        padding-block: 2rem;
+        padding-block: 2rem 0;
     }
 
     .about-title {
@@ -199,7 +199,7 @@ const recentPaintings = (await getSortedWorks()).slice(0, 3);
         color: var(--text-dim);
     }
 
-    .about-section + .about-section {
+    .about-section {
         margin-top: 3rem;
     }
 
@@ -267,7 +267,7 @@ const recentPaintings = (await getSortedWorks()).slice(0, 3);
         display: inline-flex;
         align-items: center;
         gap: 0.25rem;
-        margin-top: 0.25rem;
+        margin-top: 1rem;
         padding-block: 0.5rem;
         font-size: 0.875rem;
         line-height: 1.25rem;
@@ -275,7 +275,7 @@ const recentPaintings = (await getSortedWorks()).slice(0, 3);
 
     @media (width >= 40rem) {
         .about-header {
-            padding-block: 3rem;
+            padding-block: 3rem 0;
         }
 
         .about-title {

@@ -19,10 +19,23 @@ const ogType = isPostDetailPage ? "article" : "website";
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+<!-- Safari Theme Color-->
+<meta name="theme-color" content="#fff" media="(prefers-color-scheme: light)" />
+<meta
+    name="theme-color"
+    content="#171717"
+    media="(prefers-color-scheme: dark)"
+/>
 <script is:inline>
     const theme = localStorage.getItem("theme");
     if (theme === "light" || theme === "dark") {
         document.documentElement.dataset.theme = theme;
+        document
+            .querySelectorAll('meta[name="theme-color"]')
+            .forEach((meta) => {
+                meta.media = meta.media.includes(theme) ? "all" : "not all";
+            });
     }
 </script>
 <link rel="sitemap" href="/sitemap-index.xml" />
@@ -39,14 +52,6 @@ const ogType = isPostDetailPage ? "article" : "website";
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 <meta name="apple-mobile-web-app-title" content="Zhou Jingyu" />
 <link rel="manifest" href="/site.webmanifest" />
-
-<!-- Safari Theme Color-->
-<meta name="theme-color" content="#fff" media="(prefers-color-scheme: light)" />
-<meta
-    name="theme-color"
-    content="#171717"
-    media="(prefers-color-scheme: dark)"
-/>
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />

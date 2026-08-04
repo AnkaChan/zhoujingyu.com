@@ -27,3 +27,8 @@ pnpm-debug.log*
 
 # wrangler setting folder
 .wrangler/
+
+# agent
+.agents/
+.codex/
+skills-lock.json
