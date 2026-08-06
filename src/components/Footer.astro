@@ -1,9 +1,11 @@
 ---
+import { SITE_TITLE } from "../consts";
+
 const today = new Date();
 ---
 
 <footer class="site-footer">
-    <p>&copy; 2021-{today.getFullYear()} Zhou Jingyu. All rights reserved.</p>
+    <p>&copy; 2021-{today.getFullYear()} {SITE_TITLE}. All rights reserved.</p>
 </footer>
 
 <style>

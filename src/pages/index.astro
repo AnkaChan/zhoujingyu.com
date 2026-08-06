@@ -101,7 +101,10 @@ const recentPaintings = (await getSortedWorks()).slice(0, 3);
             {
                 recentPosts.map((post) => (
                     <li class="entry-row">
-                        <a href={`/posts/${post.id}/`} class="link-underline entry-name">
+                        <a
+                            href={`/posts/${post.id}/`}
+                            class="link-underline entry-name"
+                        >
                             {post.data.title}
                         </a>
                         <p class="entry-period">
@@ -124,7 +127,10 @@ const recentPaintings = (await getSortedWorks()).slice(0, 3);
                     const slug = getWorkSlug(work.id);
                     return (
                         <li>
-                            <a href={`/works/${slug}/`} class="link-underline entry-slug">
+                            <a
+                                href={`/works/${slug}/`}
+                                class="link-underline entry-slug"
+                            >
                                 {work.data.title ?? slug}
                             </a>
                         </li>
@@ -265,6 +271,7 @@ const recentPaintings = (await getSortedWorks()).slice(0, 3);
 
     .more-link {
         display: inline-flex;
+        min-height: 2.75rem;
         align-items: center;
         gap: 0.25rem;
         margin-top: 1rem;

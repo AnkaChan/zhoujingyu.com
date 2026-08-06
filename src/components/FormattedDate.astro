@@ -11,3 +11,9 @@ const { date } = Astro.props;
 <time datetime={date.toISOString()}>
     {formatDate(date)}
 </time>
+
+<style>
+    time {
+        font-family: var(--font-mono);
+    }
+</style>

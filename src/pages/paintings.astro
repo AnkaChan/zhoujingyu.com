@@ -63,7 +63,7 @@ const works = await getSortedWorks();
                                 aria-label={`More about ${work.data.title ?? `artwork from ${formatDate(work.data.date)}`}`}
                                 class="link-subtle work-more"
                             >
-                                More...
+                                More<span aria-hidden="true">…</span>
                             </a>
                         </figcaption>
                     </figure>

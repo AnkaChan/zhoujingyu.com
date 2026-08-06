@@ -558,3 +558,39 @@ button {
         border-color: currentColor;
     }
 }
+
+@media print {
+    :root {
+        color-scheme: light !important;
+    }
+
+    .site-header,
+    .site-footer,
+    .skip-link,
+    .toc-sidebar,
+    .mobile-toc {
+        display: none;
+    }
+
+    .article-hero {
+        padding-block: 0 1rem;
+    }
+
+    .article-body {
+        margin-top: 1rem;
+    }
+
+    .article-column,
+    .work-meta,
+    .work-content {
+        grid-column: 1 / -1;
+    }
+
+    :root:not([data-theme="light"]) .astro-code,
+    :root:not([data-theme="light"]) .astro-code span,
+    :root[data-theme="dark"] .astro-code,
+    :root[data-theme="dark"] .astro-code span {
+        color: var(--text-strong) !important;
+        background-color: transparent !important;
+    }
+}
