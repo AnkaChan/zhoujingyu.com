@@ -6,6 +6,7 @@ import BaseLayout from "./BaseLayout.astro";
 import FormattedDate from "../components/FormattedDate.astro";
 import SiteGrid from "../components/SiteGrid.astro";
 import TocList from "../components/TocList.astro";
+import PostImageOrientation from "../components/PostImageOrientation.astro";
 import { SITE_TITLE } from "../consts";
 
 type Props = CollectionEntry<"posts">["data"] & {
@@ -95,6 +96,7 @@ const hasToc = tocHeadings.length > 0;
                 <div class="post-content">
                     <slot />
                 </div>
+                <PostImageOrientation />
             </div>
         </div>
     </SiteGrid>

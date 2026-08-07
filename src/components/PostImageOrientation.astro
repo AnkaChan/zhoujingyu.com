@@ -1,0 +1,18 @@
+<script is:inline>
+    document.querySelectorAll(".post-content img").forEach((img) => {
+        const w = Number(img.getAttribute("width"));
+        const h = Number(img.getAttribute("height"));
+        if (!(w > 0) || !(h > 0) || w >= h) {
+            return;
+        }
+
+        const figure = img.closest("figure");
+        const parent = img.parentElement;
+        const item =
+            figure ??
+            (parent?.tagName === "P" && parent.children.length === 1
+                ? parent
+                : null);
+        item?.classList.add("img-portrait");
+    });
+</script>

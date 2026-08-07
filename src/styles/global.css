@@ -506,13 +506,28 @@ button {
         grid-template-columns: subgrid;
     }
 
-    .post-content > :where(p, h2, h3, h4, ul, ol, blockquote, hr) {
+    .post-content > :where(p, h2, h3, h4, ul, ol, blockquote, hr),
+    .post-content > .img-portrait {
         grid-column: 2 / -2;
     }
 
-    .post-content > :where(figure, picture),
-    .post-content > p:has(> :where(img, picture):only-child) {
+    .post-content > :where(figure, picture):not(.img-portrait),
+    .post-content
+        > p:has(> :where(img, picture):only-child):not(.img-portrait) {
         grid-column: 1 / -1;
+    }
+
+    .post-content > figure {
+        display: grid;
+        grid-template-columns: subgrid;
+    }
+
+    .post-content > figure > * {
+        grid-column: 1 / -1;
+    }
+
+    .post-content > figure:not(.img-portrait) > figcaption {
+        grid-column: 2 / -2;
     }
 
     .post-content h2 {

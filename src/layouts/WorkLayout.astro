@@ -4,6 +4,7 @@ import type { CollectionEntry } from "astro:content";
 import BaseLayout from "./BaseLayout.astro";
 import FormattedDate from "../components/FormattedDate.astro";
 import SiteGrid from "../components/SiteGrid.astro";
+import PostImageOrientation from "../components/PostImageOrientation.astro";
 import { SITE_TITLE } from "../consts";
 import { getWorkAlt } from "../utils/works";
 import { formatDate } from "../utils/date";
@@ -76,6 +77,7 @@ const imageAlt = getWorkAlt(Astro.props);
         <div class="post-content work-content">
             <slot />
         </div>
+        <PostImageOrientation />
     </SiteGrid>
 </BaseLayout>
 
