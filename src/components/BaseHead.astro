@@ -20,24 +20,13 @@ const ogType = isPostDetailPage ? "article" : "website";
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 
-<!-- Safari Theme Color-->
+<!-- Theme Color -->
 <meta name="theme-color" content="#fff" media="(prefers-color-scheme: light)" />
 <meta
     name="theme-color"
     content="#171717"
     media="(prefers-color-scheme: dark)"
 />
-<script is:inline>
-    const theme = localStorage.getItem("theme");
-    if (theme === "light" || theme === "dark") {
-        document.documentElement.dataset.theme = theme;
-        document
-            .querySelectorAll('meta[name="theme-color"]')
-            .forEach((meta) => {
-                meta.media = meta.media.includes(theme) ? "all" : "not all";
-            });
-    }
-</script>
 <link rel="sitemap" href="/sitemap-index.xml" />
 <link
     rel="alternate"

@@ -26,19 +26,6 @@
         ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-:root[data-theme="light"] {
-    color-scheme: light;
-}
-
-:root[data-theme="dark"] {
-    color-scheme: dark;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-    animation-duration: 180ms;
-}
-
 *,
 *::before,
 *::after {
@@ -230,15 +217,10 @@ button {
 }
 
 @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .astro-code,
-    :root:not([data-theme="light"]) .astro-code span {
+    .astro-code,
+    .astro-code span {
         color: var(--shiki-dark) !important;
     }
-}
-
-:root[data-theme="dark"] .astro-code,
-:root[data-theme="dark"] .astro-code span {
-    color: var(--shiki-dark) !important;
 }
 
 .article-header {
@@ -601,10 +583,8 @@ button {
         grid-column: 1 / -1;
     }
 
-    :root:not([data-theme="light"]) .astro-code,
-    :root:not([data-theme="light"]) .astro-code span,
-    :root[data-theme="dark"] .astro-code,
-    :root[data-theme="dark"] .astro-code span {
+    .astro-code,
+    .astro-code span {
         color: var(--text-strong) !important;
         background-color: transparent !important;
     }
