@@ -1,0 +1,21 @@
+---
+import type { AstroInstance } from "astro";
+
+export function getStaticPaths() {
+    const papers = import.meta.glob<AstroInstance>(
+        "../content/papers/*/index.astro",
+        {
+            eager: true,
+        },
+    );
+
+    return Object.entries(papers).map(([path, module]) => ({
+        params: { slug: path.split("/").at(-2)! },
+        props: { Paper: module.default },
+    }));
+}
+
+const { Paper } = Astro.props;
+---
+
+<Paper />

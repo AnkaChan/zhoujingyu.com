@@ -23,28 +23,31 @@ const { headings } = Astro.props;
 <style>
     .toc-list {
         display: grid;
-        gap: 0.25rem;
+        gap: 0.125rem;
     }
 
     .toc-link {
+        position: relative;
         display: flex;
         align-items: center;
-        padding-block: 0.25rem;
         color: var(--text-dim);
-        line-height: 1.375;
-        transition: color 150ms cubic-bezier(0, 0, 0.2, 1);
+        line-height: 1.4;
+        transition:
+            color 150ms ease,
+            background-color 150ms ease,
+            border-color 150ms ease;
 
         &:hover {
             color: var(--text-strong);
         }
 
         &:active {
-            opacity: 0.6;
+            opacity: 0.65;
         }
 
         &:focus-visible {
             outline: 2px solid var(--focus-ring);
-            outline-offset: 3px;
+            outline-offset: 2px;
         }
 
         &[aria-current="location"] {
@@ -59,3 +62,90 @@ const { headings } = Astro.props;
         }
     }
 </style>
+
+<script>
+    const tocLinks = Array.from(
+        document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]"),
+    );
+
+    const setActiveHeading = (id: string) => {
+        tocLinks.forEach((link) => {
+            if (link.getAttribute("href") === `#${id}`) {
+                link.setAttribute("aria-current", "location");
+            } else {
+                link.removeAttribute("aria-current");
+            }
+        });
+    };
+
+    const observedHeadings = Array.from(
+        new Set(
+            tocLinks
+                .map((link) => link.getAttribute("href"))
+                .filter((href): href is string => Boolean(href))
+                .map((href) => document.getElementById(href.slice(1)))
+                .filter((heading): heading is HTMLElement => heading !== null),
+        ),
+    );
+
+    if (observedHeadings.length > 0) {
+        let ticking = false;
+
+        const syncActiveHeading = () => {
+            ticking = false;
+            const offset = 128;
+            let active = observedHeadings[0];
+
+            for (const heading of observedHeadings) {
+                if (heading.getBoundingClientRect().top <= offset) {
+                    active = heading;
+                } else {
+                    break;
+                }
+            }
+
+            if (
+                window.innerHeight + window.scrollY >=
+                document.documentElement.scrollHeight - 24
+            ) {
+                active = observedHeadings.at(-1) ?? active;
+            }
+
+            if (active?.id) {
+                setActiveHeading(active.id);
+            }
+        };
+
+        const onScroll = () => {
+            if (!ticking) {
+                ticking = true;
+                window.requestAnimationFrame(syncActiveHeading);
+            }
+        };
+
+        let initialHash = window.location.hash;
+        try {
+            initialHash = decodeURIComponent(initialHash);
+        } catch {
+            // Keep raw hash if malformed percent-encoding is present.
+        }
+
+        const initialLink = tocLinks.find(
+            (link) => link.getAttribute("href") === initialHash,
+        );
+        if (initialLink) {
+            setActiveHeading(initialHash.slice(1));
+        } else {
+            syncActiveHeading();
+        }
+
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll, { passive: true });
+    }
+
+    document.querySelectorAll(".mobile-toc [data-toc-link]").forEach((link) => {
+        link.addEventListener("click", () => {
+            link.closest("details")?.removeAttribute("open");
+        });
+    });
+</script>

@@ -1,243 +1,52 @@
 ---
 import HeaderLink from "./HeaderLink.astro";
+import SiteGrid from "./SiteGrid.astro";
 
-const navLinks = [
-    { href: "/writings", label: "Writings" },
-    { href: "/paintings", label: "Paintings" },
-    { href: "/links", label: "Links" },
-];
+const navLinks = [{ href: "/posts/", label: "Posts" }];
 ---
 
-<header class="site-header" data-site-header>
-    <nav class="site-nav" aria-label="Main navigation">
-        <a href="/" class="brand"><span>Zhou <b>Jingyu</b></span></a>
+<header class="site-header">
+    <SiteGrid as="div">
+        <nav class="site-nav" aria-label="Main navigation">
+            <a href="/" class="brand"><span>Zhou <b>Jingyu</b></span></a>
 
-        <div class="nav-links">
-            {
-                navLinks.map(({ href, label }) => (
-                    <HeaderLink {href}>{label}</HeaderLink>
-                ))
-            }
-        </div>
+            <div class="nav-links">
+                {
+                    navLinks.map(({ href, label }) => (
+                        <HeaderLink {href}>{label}</HeaderLink>
+                    ))
+                }
+            </div>
 
-        <details class="nav-details" data-nav-menu>
-            <summary
-                aria-label="Navigation menu"
-                aria-controls="mobile-navigation"
-                class="nav-toggle"
+            <a
+                href="/rss.xml"
+                class="rss-link"
+                aria-label="RSS Feed"
+                title="RSS Feed"
             >
                 <svg
                     aria-hidden="true"
-                    viewBox="0 0 20 20"
+                    viewBox="0 0 24 24"
                     fill="none"
-                    class="nav-chevron"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="rss-icon"
                 >
-                    <path
-                        d="M 4 7 L 10 13 L 16 7"
-                        data-nav-chevron
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"></path>
+                    <path d="M4 11a9 9 0 0 1 9 9"></path>
+                    <path d="M4 4a16 16 0 0 1 16 16"></path>
+                    <circle
+                        cx="5"
+                        cy="19"
+                        r="1.25"
+                        fill="currentColor"
+                        stroke="none"></circle>
                 </svg>
-            </summary>
-
-            <div id="mobile-navigation" class="nav-menu">
-                <div class="nav-menu-links">
-                    {
-                        navLinks.map(({ href, label }) => (
-                            <div class="nav-menu-link">
-                                <HeaderLink {href} mobile>
-                                    {label}
-                                </HeaderLink>
-                            </div>
-                        ))
-                    }
-                </div>
-            </div>
-        </details>
-    </nav>
-    <button
-        type="button"
-        class="nav-backdrop"
-        aria-hidden="true"
-        tabindex="-1"
-        data-nav-backdrop></button>
+            </a>
+        </nav>
+    </SiteGrid>
 </header>
-
-<script>
-    document
-        .querySelectorAll<HTMLDetailsElement>("[data-nav-menu]")
-        .forEach((menu) => {
-            const summary = menu.querySelector("summary");
-            const header = menu.closest<HTMLElement>("[data-site-header]");
-            const backdrop = header?.querySelector<HTMLButtonElement>(
-                "[data-nav-backdrop]",
-            );
-            const background = document.querySelectorAll<HTMLElement>(
-                ".skip-link, main, footer",
-            );
-            const brandLink = header?.querySelector<HTMLElement>("nav > a");
-            const chevron =
-                summary?.querySelector<SVGPathElement>("[data-nav-chevron]");
-            const reducedMotion = window.matchMedia(
-                "(prefers-reduced-motion: reduce)",
-            );
-            let chevronProgress = menu.open ? 1 : 0;
-            let chevronVelocity = 0;
-            let chevronFrame: number | undefined;
-
-            const renderChevron = (progress: number) => {
-                const outerY = 7 + 6 * progress;
-                const pointY = 13 - 6 * progress;
-                chevron?.setAttribute(
-                    "d",
-                    `M 4 ${outerY} L 10 ${pointY} L 16 ${outerY}`,
-                );
-            };
-
-            const animateChevron = (isOpen: boolean) => {
-                const target = isOpen ? 1 : 0;
-                if (chevronFrame !== undefined) {
-                    window.cancelAnimationFrame(chevronFrame);
-                }
-
-                if (reducedMotion.matches || chevronProgress === target) {
-                    chevronProgress = target;
-                    chevronVelocity = 0;
-                    renderChevron(chevronProgress);
-                    return;
-                }
-
-                const start = chevronProgress;
-                const initialVelocity = chevronVelocity;
-                const startedAt = performance.now();
-                const duration = isOpen ? 460 : 160;
-                const omega = 7.5 / (duration / 1000);
-                const offset = start - target;
-                const velocityTerm = initialVelocity + omega * offset;
-
-                const tick = (now: number) => {
-                    const elapsed = Math.min(
-                        (now - startedAt) / 1000,
-                        duration / 1000,
-                    );
-                    const decay = Math.exp(-omega * elapsed);
-
-                    chevronProgress =
-                        target + (offset + velocityTerm * elapsed) * decay;
-                    chevronVelocity =
-                        (initialVelocity - omega * velocityTerm * elapsed) *
-                        decay;
-                    renderChevron(chevronProgress);
-
-                    if (elapsed < duration / 1000) {
-                        chevronFrame = window.requestAnimationFrame(tick);
-                    } else {
-                        chevronProgress = target;
-                        chevronVelocity = 0;
-                        renderChevron(chevronProgress);
-                    }
-                };
-
-                chevronFrame = window.requestAnimationFrame(tick);
-            };
-
-            const syncState = (isOpen: boolean) => {
-                const panel = menu.querySelector("#mobile-navigation");
-                header?.toggleAttribute("data-nav-open", isOpen);
-                document.body.toggleAttribute("data-mobile-nav-open", isOpen);
-                if (isOpen) {
-                    panel?.setAttribute("role", "dialog");
-                    panel?.setAttribute("aria-modal", "true");
-                } else {
-                    panel?.removeAttribute("role");
-                    panel?.removeAttribute("aria-modal");
-                }
-                brandLink?.toggleAttribute("inert", isOpen);
-                background.forEach((element) => {
-                    element.toggleAttribute("inert", isOpen);
-                });
-                animateChevron(isOpen);
-            };
-
-            let closeTimer: number | undefined;
-
-            const openMenu = () => {
-                window.clearTimeout(closeTimer);
-                menu.classList.remove("nav-closing");
-                if (!menu.open) menu.open = true;
-                syncState(true);
-            };
-
-            const closeMenu = ({ focus = false }: { focus?: boolean } = {}) => {
-                window.clearTimeout(closeTimer);
-                syncState(false);
-                if (reducedMotion.matches) {
-                    menu.open = false;
-                } else {
-                    menu.classList.add("nav-closing");
-                    closeTimer = window.setTimeout(() => {
-                        menu.open = false;
-                        menu.classList.remove("nav-closing");
-                    }, 230);
-                }
-                if (focus) summary?.focus();
-            };
-
-            summary?.addEventListener("click", (event) => {
-                event.preventDefault();
-                if (menu.open && !menu.classList.contains("nav-closing")) {
-                    closeMenu();
-                } else {
-                    openMenu();
-                }
-            });
-            backdrop?.addEventListener("click", () => closeMenu());
-
-            document.addEventListener("keydown", (event) => {
-                if (event.key === "Escape" && menu.open) {
-                    closeMenu({ focus: true });
-                    return;
-                }
-
-                if (event.key !== "Tab" || !menu.open) return;
-
-                const focusableElements = Array.from(
-                    menu.querySelectorAll<HTMLElement>(
-                        "summary, #mobile-navigation a[href]",
-                    ),
-                );
-                const first = focusableElements[0];
-                const last = focusableElements.at(-1);
-                const activeElement = document.activeElement;
-
-                if (
-                    event.shiftKey &&
-                    (activeElement === first || !menu.contains(activeElement))
-                ) {
-                    event.preventDefault();
-                    last?.focus();
-                } else if (
-                    !event.shiftKey &&
-                    (activeElement === last || !menu.contains(activeElement))
-                ) {
-                    event.preventDefault();
-                    first?.focus();
-                }
-            });
-
-            window
-                .matchMedia("(min-width: 40rem)")
-                .addEventListener("change", (event) => {
-                    if (event.matches && menu.open) {
-                        closeMenu();
-                    }
-                });
-
-            syncState(false);
-        });
-</script>
 
 <style>
     .site-header {
@@ -246,24 +55,17 @@ const navLinks = [
         z-index: 40;
         background: var(--header-bg);
         color: var(--text-strong);
+        -webkit-backdrop-filter: blur(24px) saturate(150%);
         backdrop-filter: blur(24px) saturate(150%);
     }
 
-    .site-header[data-nav-open] {
-        background-color: var(--bg);
-    }
-
     .site-nav {
-        position: relative;
-        z-index: 20;
+        grid-column: 1 / -1;
         display: flex;
-        width: 100%;
         min-height: 3rem;
-        max-width: 80rem;
-        margin-inline: auto;
+        min-width: 0;
         align-items: center;
         gap: 1rem;
-        padding-inline: 1rem;
     }
 
     .brand {
@@ -274,7 +76,9 @@ const navLinks = [
         font-size: 1.25rem;
         line-height: 1;
         letter-spacing: -0.025em;
-        transition: all 150ms cubic-bezier(0, 0, 0.2, 1);
+        transition:
+            opacity 150ms cubic-bezier(0, 0, 0.2, 1),
+            scale 150ms cubic-bezier(0, 0, 0.2, 1);
 
         &:hover {
             opacity: 0.7;
@@ -291,33 +95,35 @@ const navLinks = [
         }
     }
 
-    .nav-details {
-        margin-inline-start: auto;
-    }
-
     .nav-links {
-        display: none;
+        display: flex;
+        margin-inline-start: auto;
+        margin-inline-end: -0.75rem;
         align-items: center;
         gap: 0.125rem;
     }
 
-    .nav-toggle {
-        display: flex;
+    .rss-link {
+        display: none;
         width: 2.75rem;
         height: 2.75rem;
-        cursor: pointer;
-        list-style: none;
+        margin-inline-start: auto;
+        margin-inline-end: -0.875rem;
         align-items: center;
         justify-content: center;
         border-radius: 0.375rem;
-        transition: all 150ms cubic-bezier(0, 0, 0.2, 1);
+        opacity: 0.6;
+        transition:
+            opacity 150ms cubic-bezier(0, 0, 0.2, 1),
+            scale 150ms cubic-bezier(0, 0, 0.2, 1);
 
-        &::-webkit-details-marker {
-            display: none;
+        &:hover {
+            opacity: 1;
         }
 
         &:active {
             scale: 0.95;
+            opacity: 0.4;
         }
 
         &:focus-visible {
@@ -326,168 +132,35 @@ const navLinks = [
         }
     }
 
-    .nav-chevron {
-        width: 1.25rem;
-        height: 1.25rem;
-    }
-
-    .nav-backdrop {
-        position: absolute;
-        inset-inline: 0;
-        top: 100%;
-        z-index: 10;
-        height: calc(100dvh - 100%);
-        visibility: hidden;
-        background: var(--backdrop-bg);
-        opacity: 0;
-        pointer-events: none;
-        transition:
-            opacity 180ms ease-out,
-            visibility 0s linear 180ms;
-    }
-
-    .nav-menu {
-        position: absolute;
-        inset-inline: 0;
-        top: 100%;
-        z-index: 20;
-        padding: 0.5rem;
-        overflow: hidden;
-        background: var(--bg);
-        visibility: hidden;
-        pointer-events: none;
-        clip-path: inset(0 0 100% 0);
-        transition:
-            clip-path 200ms cubic-bezier(0.22, 1, 0.36, 1) 30ms,
-            visibility 0s linear 230ms;
-    }
-
-    .nav-menu-links {
-        display: grid;
-        gap: 0.25rem;
-    }
-
-    details[open] .nav-menu {
-        visibility: visible;
-        pointer-events: auto;
-        clip-path: inset(0 0 0 0);
-        transition: clip-path 220ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    details[open].nav-closing .nav-menu {
-        visibility: hidden;
-        clip-path: inset(0 0 100% 0);
-        transition:
-            clip-path 200ms cubic-bezier(0.22, 1, 0.36, 1) 30ms,
-            visibility 0s linear 230ms;
-    }
-
-    .nav-menu-link {
-        opacity: 0;
-        transform: translateY(-0.5rem);
-        transition:
-            opacity 120ms ease-out,
-            transform 140ms cubic-bezier(0.4, 0, 1, 1);
-    }
-
-    [data-nav-open] .nav-backdrop {
-        visibility: visible;
-        opacity: 1;
-        pointer-events: auto;
-        transition: opacity 180ms ease-out;
-    }
-
-    details[open] .nav-menu-link {
-        opacity: 1;
-        transform: translateY(0);
-        transition:
-            opacity 160ms ease-out,
-            transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    details[open] .nav-menu-link:nth-child(1) {
-        transition-delay: 90ms;
-    }
-
-    details[open] .nav-menu-link:nth-child(2) {
-        transition-delay: 140ms;
-    }
-
-    details[open] .nav-menu-link:nth-child(3) {
-        transition-delay: 190ms;
-    }
-
-    details[open].nav-closing .nav-menu-link {
-        opacity: 0;
-        transform: translateY(-0.5rem);
-        transition:
-            opacity 120ms ease-out,
-            transform 140ms cubic-bezier(0.4, 0, 1, 1);
-    }
-
-    @starting-style {
-        details[open] .nav-menu {
-            visibility: hidden;
-            clip-path: inset(0 0 100% 0);
-        }
-
-        details[open] .nav-menu-link {
-            opacity: 0;
-            transform: translateY(-0.5rem);
-        }
+    .rss-icon {
+        width: 1rem;
+        height: 1rem;
     }
 
     @media (width >= 40rem) {
-        .site-nav {
-            padding-inline: 1.5rem;
-        }
-
         .nav-links {
-            display: flex;
+            margin-inline: 0;
         }
 
-        .nav-details,
-        .nav-backdrop {
-            display: none;
+        .rss-link {
+            display: inline-flex;
         }
     }
 
     @media (width >= 64rem) {
         .site-nav {
-            padding-inline: 2rem;
+            grid-column: 4 / 10;
         }
-    }
-
-    :global(body main),
-    :global(body footer) {
-        transition: filter 180ms ease-out;
-    }
-
-    :global(body[data-mobile-nav-open] main),
-    :global(body[data-mobile-nav-open] footer) {
-        filter: blur(12px);
     }
 
     @media (prefers-reduced-motion: reduce) {
         .brand,
-        .nav-toggle {
+        .rss-link {
             transition: none;
 
             &:active {
                 scale: 1;
             }
-        }
-
-        .nav-backdrop,
-        .nav-menu,
-        .nav-menu-link,
-        :global(body main),
-        :global(body footer) {
-            transition: none;
-        }
-
-        .nav-menu {
-            clip-path: none;
         }
     }
 </style>

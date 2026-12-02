@@ -32,3 +32,6 @@ pnpm-debug.log*
 .agents/
 .codex/
 skills-lock.json
+
+# Local inputs for scripts/pack_dlayers.py
+/00396/*.zip

@@ -12,17 +12,22 @@
         "deploy": "astro build && wrangler deploy"
     },
     "dependencies": {
-        "@astrojs/markdown-satteri": "^0.4.2",
+        "@astrojs/markdown-satteri": "^0.4.10",
         "@astrojs/rss": "^4.0.19",
-        "@astrojs/sitemap": "^3.7.4",
-        "astro": "^7.3.5",
-        "satteri": "^0.9.4"
+        "@astrojs/sitemap": "^3.7.6",
+        "astro": "^7.4.13",
+        "satteri": "^0.10.5"
     },
     "devDependencies": {
-        "@astrojs/check": "^0.9.10",
+        "@astrojs/check": "^0.9.12",
         "prettier": "^3.5.3",
         "prettier-plugin-astro": "^0.14.1",
         "typescript": "^5.9.3",
-        "wrangler": "^4.20.0"
+        "wrangler": "^4.152.0"
+    },
+    "overrides": {
+        "miniflare": {
+            "undici": "7.30.1"
+        }
     }
 }

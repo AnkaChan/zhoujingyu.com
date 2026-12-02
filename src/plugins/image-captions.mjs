@@ -1,10 +1,16 @@
 import { defineHastPlugin } from "satteri";
 
+const POST_IMAGE_SIZES = "(min-width: 64rem) 805px, calc(100vw - 2rem)";
+
 export const imageCaptions = defineHastPlugin({
     name: "image-captions",
     element: {
         filter: ["img"],
         visit(node, ctx) {
+            if (!node.properties?.sizes) {
+                ctx.setProperty(node, "sizes", POST_IMAGE_SIZES);
+            }
+
             const title = node.properties?.title;
 
             if (typeof title !== "string" || !title.trim()) {
@@ -22,6 +28,10 @@ export const imageCaptions = defineHastPlugin({
             }
 
             const image = structuredClone(node);
+            image.properties = {
+                ...image.properties,
+                sizes: image.properties?.sizes ?? POST_IMAGE_SIZES,
+            };
             delete image.properties.title;
 
             ctx.replaceNode(parent, {

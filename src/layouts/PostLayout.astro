@@ -8,19 +8,25 @@ import SiteGrid from "../components/SiteGrid.astro";
 import TocList from "../components/TocList.astro";
 import PostImageOrientation from "../components/PostImageOrientation.astro";
 import { SITE_TITLE } from "../consts";
+import { getPostCoverAlt, getPostDescription } from "../utils/posts";
 
 type Props = CollectionEntry<"posts">["data"] & {
     headings?: MarkdownHeading[];
+    hasBody?: boolean;
 };
 
 const {
     title,
-    description,
     pubDate,
     updatedDate,
+    category,
+    medium,
     cover,
     headings = [],
+    hasBody = true,
 } = Astro.props;
+const pageDescription = getPostDescription(Astro.props);
+const coverAlt = getPostCoverAlt(Astro.props);
 const showUpdated =
     updatedDate !== undefined && updatedDate.valueOf() !== pubDate.valueOf();
 const tocHeadings = headings.filter((heading) => heading.depth === 2);
@@ -29,7 +35,7 @@ const hasToc = tocHeadings.length > 0;
 
 <BaseLayout
     title={`${title} — ${SITE_TITLE}`}
-    description={description}
+    description={pageDescription}
     cover={cover}
 >
     <SiteGrid as="article">
@@ -47,9 +53,17 @@ const hasToc = tocHeadings.length > 0;
                             </>
                         )
                     }
+                    {
+                        medium && (
+                            <>
+                                <span aria-hidden="true">·</span>
+                                <span>{medium}</span>
+                            </>
+                        )
+                    }
                     <span aria-hidden="true">·</span>
-                    <a href="/writings" class="link-subtle post-meta-link"
-                        >Writings</a
+                    <a href="/posts/" class="link-subtle post-meta-link"
+                        >Posts</a
                     >
                 </div>
                 <h1 class="article-title">
@@ -59,12 +73,17 @@ const hasToc = tocHeadings.length > 0;
 
             {
                 cover && (
-                    <div class="article-cover-wrap">
+                    <div
+                        class:list={[
+                            "article-cover-wrap",
+                            category === "painting" &&
+                                "article-cover-wrap--framed",
+                        ]}
+                    >
                         <Image
                             src={cover}
-                            alt=""
-                            loading="eager"
-                            fetchpriority="high"
+                            alt={coverAlt}
+                            priority
                             sizes="min(100vw, 1011px)"
                             class="article-cover"
                         />
@@ -73,42 +92,79 @@ const hasToc = tocHeadings.length > 0;
             }
         </header>
 
-        <div class="article-body">
-            {
-                hasToc && (
-                    <aside class="toc-sidebar">
-                        <nav aria-label="On this page" class="toc-nav">
-                            <TocList headings={tocHeadings} />
-                        </nav>
-                    </aside>
-                )
-            }
+        {
+            hasBody && (
+                <div class="article-body">
+                    {hasToc && (
+                        <aside class="toc-sidebar">
+                            <nav aria-label="Contents" class="toc-nav">
+                                <TocList headings={tocHeadings} />
+                            </nav>
+                        </aside>
+                    )}
 
-            <div class="article-column">
-                {
-                    hasToc && (
-                        <details class="mobile-toc">
-                            <summary>On this page</summary>
-                            <TocList headings={tocHeadings} />
-                        </details>
-                    )
-                }
-                <div class="post-content">
-                    <slot />
+                    <div class="article-column">
+                        {hasToc && (
+                            <details class="mobile-toc">
+                                <summary class="mobile-toc-summary">
+                                    <span class="mobile-toc-label">
+                                        <svg
+                                            aria-hidden="true"
+                                            viewBox="0 0 16 16"
+                                            fill="none"
+                                            class="mobile-toc-icon"
+                                        >
+                                            <path
+                                                d="M2.5 4h11M2.5 8h8M2.5 12h9.5"
+                                                stroke="currentColor"
+                                                stroke-width="1.4"
+                                                stroke-linecap="round"
+                                            />
+                                        </svg>
+                                        <span>Contents</span>
+                                        <span class="mobile-toc-count">
+                                            {tocHeadings.length}
+                                        </span>
+                                    </span>
+                                    <svg
+                                        aria-hidden="true"
+                                        viewBox="0 0 16 16"
+                                        fill="none"
+                                        class="mobile-toc-chevron"
+                                    >
+                                        <path
+                                            d="M4 6l4 4 4-4"
+                                            stroke="currentColor"
+                                            stroke-width="1.5"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                        />
+                                    </svg>
+                                </summary>
+                                <div class="mobile-toc-body">
+                                    <TocList headings={tocHeadings} />
+                                </div>
+                            </details>
+                        )}
+                        <div class="post-content">
+                            <slot />
+                        </div>
+                        <PostImageOrientation />
+                    </div>
                 </div>
-                <PostImageOrientation />
-            </div>
-        </div>
+            )
+        }
     </SiteGrid>
 </BaseLayout>
 
 <style>
     .post-meta {
         display: flex;
-        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
         align-items: center;
         justify-content: center;
-        gap: 0.5rem;
+        gap: 0.25rem 0.5rem;
         color: var(--text-dim);
         font-size: 0.875rem;
         font-weight: 500;
@@ -123,11 +179,15 @@ const hasToc = tocHeadings.length > 0;
         align-items: center;
     }
 
+    .article-cover-wrap--framed {
+        border: 1px solid var(--border);
+    }
+
     .article-body {
         display: grid;
         grid-column: 1 / -1;
         grid-template-columns: repeat(1, minmax(0, 1fr));
-        margin-top: 3rem;
+        margin-top: 2.5rem;
     }
 
     .article-column {
@@ -143,76 +203,127 @@ const hasToc = tocHeadings.length > 0;
 
     .toc-nav {
         position: sticky;
-        top: 6rem;
-        max-height: calc(100dvh - 7rem);
+        top: 5rem;
+        width: fit-content;
+        max-width: 100%;
+        margin-inline-start: auto;
+        max-height: calc(100dvh - 6.5rem);
         overflow-y: auto;
         overscroll-behavior: contain;
-        scrollbar-width: thin;
-        scrollbar-color: var(--border-strong) transparent;
+        scrollbar-width: none;
+    }
+
+    .toc-sidebar :global(.toc-list) {
+        gap: 0;
+        border-left: 1px solid var(--border);
     }
 
     .toc-sidebar :global(.toc-link) {
-        min-height: 1.75rem;
-        font-size: 0.75rem;
+        margin-left: -1px;
+        border-left: 2px solid transparent;
+        padding: 0.25rem 0 0.25rem 0.75rem;
+        font-size: 0.8125rem;
+        line-height: 1.35;
+    }
+
+    .toc-sidebar :global(.toc-link:hover) {
+        border-left-color: var(--border-strong);
+    }
+
+    .toc-sidebar :global(.toc-link[aria-current="location"]) {
+        border-left-color: var(--text-strong);
     }
 
     .mobile-toc {
         grid-column: 1 / -1;
-        margin-bottom: 2.5rem;
-        border-block: 1px solid var(--border);
+        margin-bottom: 2rem;
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        background: var(--code-bg);
+        overflow: hidden;
+    }
 
-        summary {
-            display: flex;
-            min-height: 3rem;
-            cursor: pointer;
-            list-style: none;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 0.875rem;
-            font-weight: 600;
-            line-height: 1.25rem;
+    .mobile-toc-summary {
+        display: flex;
+        min-height: 2.875rem;
+        padding: 0.5rem 1rem;
+        cursor: pointer;
+        list-style: none;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--text-strong);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        line-height: 1.25rem;
+        user-select: none;
 
-            &::-webkit-details-marker {
-                display: none;
-            }
-
-            &::after {
-                content: "+";
-                font-size: 1.25rem;
-                font-weight: 400;
-                line-height: 1.75rem;
-            }
-
-            &:focus-visible {
-                outline: 2px solid var(--focus-ring);
-                outline-offset: 3px;
-            }
+        &::-webkit-details-marker {
+            display: none;
         }
 
-        &[open] summary::after {
-            content: "−";
+        &:focus-visible {
+            outline: 2px solid var(--focus-ring);
+            outline-offset: -2px;
+            border-radius: 0.75rem;
         }
+    }
 
-        :global(.toc-list) {
-            padding-bottom: 0.75rem;
-        }
+    .mobile-toc-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
 
-        :global(.toc-link) {
-            min-height: 2.75rem;
-            padding-inline: 0.25rem;
-            font-size: 0.875rem;
-        }
+    .mobile-toc-icon {
+        width: 0.9375rem;
+        height: 0.9375rem;
+        color: var(--text-dim);
+    }
+
+    .mobile-toc-count {
+        color: var(--text-dim);
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 400;
+    }
+
+    .mobile-toc-chevron {
+        width: 1rem;
+        height: 1rem;
+        color: var(--text-dim);
+        transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mobile-toc[open] .mobile-toc-chevron {
+        transform: rotate(180deg);
+    }
+
+    .mobile-toc-body {
+        border-top: 1px solid var(--border);
+        padding: 0.5rem 0.625rem 0.625rem;
+    }
+
+    .mobile-toc :global(.toc-link) {
+        min-height: 2.375rem;
+        border-radius: 0.5rem;
+        padding: 0.375rem 0.625rem;
+        font-size: 0.875rem;
+    }
+
+    .mobile-toc :global(.toc-link:hover),
+    .mobile-toc :global(.toc-link[aria-current="location"]) {
+        background: var(--bg);
     }
 
     @media (width >= 40rem) {
         .article-body {
-            margin-top: 4rem;
+            margin-top: 3rem;
         }
     }
 
     @media (width >= 64rem) {
         .article-body {
-            margin-top: 7rem;
+            margin-top: 3.5rem;
             grid-template-columns: subgrid;
         }
 
@@ -226,64 +337,17 @@ const hasToc = tocHeadings.length > 0;
             display: block;
             grid-column: 1 / 3;
             grid-row-start: 1;
+            padding-right: 0.75rem;
         }
 
         .mobile-toc {
             display: none;
         }
     }
-</style>
 
-<script>
-    const tocLinks = Array.from(
-        document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]"),
-    );
-
-    const setActiveHeading = (id: string) => {
-        tocLinks.forEach((link) => {
-            if (link.getAttribute("href") === `#${id}`) {
-                link.setAttribute("aria-current", "location");
-            } else {
-                link.removeAttribute("aria-current");
-            }
-        });
-    };
-
-    const initialHash = decodeURIComponent(window.location.hash);
-    const initialLink = tocLinks.find(
-        (link) => link.getAttribute("href") === initialHash,
-    );
-    if (initialLink) setActiveHeading(initialHash.slice(1));
-
-    const observedHeadings = Array.from(
-        new Set(
-            tocLinks
-                .map((link) => link.getAttribute("href"))
-                .filter((href): href is string => Boolean(href))
-                .map((href) => document.getElementById(href.slice(1)))
-                .filter((heading): heading is HTMLElement => heading !== null),
-        ),
-    );
-
-    if ("IntersectionObserver" in window && observedHeadings.length > 0) {
-        const observer = new IntersectionObserver(
-            (entries) => {
-                const visibleHeading = entries.find(
-                    (entry) => entry.isIntersecting,
-                );
-                if (visibleHeading?.target.id) {
-                    setActiveHeading(visibleHeading.target.id);
-                }
-            },
-            { rootMargin: "-14% 0px -76% 0px" },
-        );
-
-        observedHeadings.forEach((heading) => observer.observe(heading));
+    @media (prefers-reduced-motion: reduce) {
+        .mobile-toc-chevron {
+            transition: none;
+        }
     }
-
-    document.querySelectorAll(".mobile-toc [data-toc-link]").forEach((link) => {
-        link.addEventListener("click", () => {
-            link.closest("details")?.removeAttribute("open");
-        });
-    });
-</script>
+</style>

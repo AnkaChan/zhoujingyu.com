@@ -7,24 +7,14 @@ const posts = defineCollection({
     schema: ({ image }) =>
         z.object({
             title: z.string(),
-            description: z.string(),
+            description: z.string().optional(),
             pubDate: z.coerce.date(),
             updatedDate: z.coerce.date().optional(),
-            cover: image().optional(),
-        }),
-});
-
-const works = defineCollection({
-    loader: glob({ base: "./src/content/works", pattern: "**/index.md" }),
-    schema: ({ image }) =>
-        z.object({
-            title: z.string().optional(),
-            date: z.coerce.date(),
+            category: z.enum(["writing", "painting"]).default("writing"),
             medium: z.string().optional(),
-            description: z.string().optional(),
-            alt: z.string().optional(),
-            image: image(),
+            cover: image().optional(),
+            coverAlt: z.string().optional(),
         }),
 });
 
-export const collections = { posts, works };
+export const collections = { posts };

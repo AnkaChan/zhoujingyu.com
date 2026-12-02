@@ -13,8 +13,9 @@ type Props = CollectionEntry<"posts">;
 
 const post = Astro.props;
 const { Content, headings } = await render(post);
+const hasBody = Boolean(post.body?.trim());
 ---
 
-<PostLayout {...post.data} {headings}>
+<PostLayout {...post.data} {headings} {hasBody}>
     <Content />
 </PostLayout>

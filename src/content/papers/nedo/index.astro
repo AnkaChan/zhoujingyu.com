@@ -1,0 +1,1658 @@
+---
+import { Image, getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import BaseHead from "../../../components/BaseHead.astro";
+import { SITE_TITLE } from "../../../consts";
+import SimulationExamples from "./squishy-ball/SimulationExamples.astro";
+import teaser from "./teaser.webp";
+import residual from "./residual.png";
+import twoLayersCc30 from "./comparison/00396_cc30.png";
+import twoLayersCc300 from "./comparison/00396_cc.png";
+import twoLayersSenc30 from "./comparison/00396_senc30.png";
+import twoLayersSenc300 from "./comparison/00396_senc.png";
+import twoLayersCt from "./comparison/00396_ct.png";
+import twoLayersVbd5 from "./comparison/00396_vbd5.png";
+import twoLayersVbd20 from "./comparison/00396_vbd20.png";
+import twoLayersIpc from "./comparison/00396_ipc.png";
+import twoLayersNedo5 from "./comparison/00396_leco5.png";
+import twoLayersNedo20 from "./comparison/00396_leco20.png";
+import breakingCc30 from "./comparison/street_cc30.png";
+import breakingCc300 from "./comparison/street_cc.png";
+import breakingSenc30 from "./comparison/street_senc30.png";
+import breakingSenc300 from "./comparison/street_senc.png";
+import breakingCt from "./comparison/street_ct.png";
+import breakingVbd5 from "./comparison/street_vbd5.png";
+import breakingVbd20 from "./comparison/street_vbd20.png";
+import breakingIpc from "./comparison/street_ipc.png";
+import breakingNedo5 from "./comparison/street_leco5.png";
+import breakingNedo20 from "./comparison/street_leco20.png";
+import nedoVideo from "./nedo.mp4?url";
+import nedoPoster from "./nedo-poster.webp";
+import kickVideo from "./showcase/kick.mp4?url";
+import kickPoster from "./kick-poster.webp";
+import frankaVideo from "./showcase/franka.mp4?url";
+import frankaPoster from "./franka-poster.webp";
+import crumpleVideo from "./showcase/crumple.mp4?url";
+import crumplePoster from "./showcase/crumple-poster.webp";
+import pullVideo from "./showcase/pull.mp4?url";
+import pullPoster from "./showcase/pull-poster.webp";
+import spikeVideo from "./showcase/spike.mp4?url";
+import spikePoster from "./showcase/spike-poster.webp";
+import ballClothVideo from "./showcase/ball-cloth.mp4?url";
+import ballClothPoster from "./showcase/ball-cloth-poster.webp";
+import ballGlassVideo from "./showcase/ball-glass.mp4?url";
+import ballGlassPoster from "./showcase/ball-glass-poster.webp";
+import dropGlassVideo from "./showcase/drop-glass.mp4?url";
+import dropGlassPoster from "./showcase/drop-glass-poster.webp";
+import canVideo from "./showcase/can.mp4?url";
+import canPoster from "./showcase/can-poster.webp";
+import armadilloVideo from "./showcase/armadillo.mp4?url";
+import armadilloPoster from "./showcase/armadillo-poster.webp";
+import stairsVideo from "./showcase/stairs.mp4?url";
+import stairsPoster from "./showcase/stairs-poster.webp";
+import rumbaVideo from "./showcase/rumba.mp4?url";
+import rumbaPoster from "./showcase/rumba-poster.webp";
+import breakingVideo from "./showcase/breaking.mp4?url";
+import breakingPoster from "./showcase/breaking-poster.webp";
+import fiveLayersVideo from "./showcase/5-layers.mp4?url";
+import fiveLayersPoster from "./showcase/5-layers-poster.webp";
+import twistVideo from "./showcase/twist.mp4?url";
+import twistPoster from "./showcase/twist-poster.webp";
+
+import leapVideo from "./showcase/leap.mp4?url";
+import leapPoster from "./showcase/leap-poster.webp";
+import basketballVideo from "./showcase/basketball.mp4?url";
+import basketballPoster from "./showcase/basketball-poster.webp";
+import bendVideo from "./showcase/bend.mp4?url";
+import bendPoster from "./showcase/bend-poster.webp";
+import flatInitVideo from "./showcase/flat-init.mp4?url";
+import flatInitPoster from "./showcase/flat-init-poster.webp";
+import randomInitVideo from "./showcase/random-init.mp4?url";
+import randomInitPoster from "./showcase/random-init-poster.webp";
+
+interface QuantitativeRow {
+    method: string;
+    timestep: string;
+    iter?: string;
+    self?: string;
+    layer?: string;
+    body?: string;
+    fps?: string;
+    ours?: boolean;
+    bestFps?: boolean;
+    failed?: boolean;
+    failedLabel?: string;
+}
+
+const qualitativeComparisons: {
+    title: string;
+    tableCaption: string;
+    summary: string;
+    caption: string;
+    panels: {
+        method: string;
+        setting: string;
+        image: ImageMetadata;
+        fps: string;
+        status: string;
+        isOurs: boolean;
+    }[];
+    rows: QuantitativeRow[];
+}[] = [
+    {
+        title: "Two layers",
+        tableCaption:
+            "Intersection and performance on Two layers (45.4K triangles)",
+        summary: "Comparison on Two layers.",
+        caption:
+            "Failing runs are shown at their failure time. Learned one-shot baselines struggle with garment slippage or instability—especially under a 1/300 s time step—while NeDO remains stable and penetration-free with both 5 and 20 iterations.",
+        panels: [
+            {
+                method: "ContourCraft",
+                setting: "1/30 s",
+                image: twoLayersCc30,
+                fps: "11.65 FPS",
+                status: "",
+                isOurs: false,
+            },
+            {
+                method: "ContourCraft",
+                setting: "1/300 s",
+                image: twoLayersCc300,
+                fps: "0.25 FPS",
+                status: "Slides off after t = 1.13 s",
+                isOurs: false,
+            },
+            {
+                method: "SENC",
+                setting: "1/30 s",
+                image: twoLayersSenc30,
+                fps: "12.62 FPS",
+                status: "",
+                isOurs: false,
+            },
+            {
+                method: "SENC",
+                setting: "1/300 s",
+                image: twoLayersSenc300,
+                fps: "1.59 FPS",
+                status: "Slides off after t = 8.90 s",
+                isOurs: false,
+            },
+            {
+                method: "ClothTransformer",
+                setting: "1/60 s",
+                image: twoLayersCt,
+                fps: "",
+                status: "Fails at t = 0.73 s",
+                isOurs: false,
+            },
+            {
+                method: "VBD",
+                setting: "1/300 s, 5 iter.",
+                image: twoLayersVbd5,
+                fps: "12.12 FPS",
+                status: "Slides off after t = 8.83 s",
+                isOurs: false,
+            },
+            {
+                method: "VBD",
+                setting: "1/300 s, 20 iter.",
+                image: twoLayersVbd20,
+                fps: "4.67 FPS",
+                status: "",
+                isOurs: false,
+            },
+            {
+                method: "GIPC",
+                setting: "1/300 s",
+                image: twoLayersIpc,
+                fps: "0.28 FPS",
+                status: "",
+                isOurs: false,
+            },
+            {
+                method: "NeDO (Ours)",
+                setting: "1/300 s, 5 iter.",
+                image: twoLayersNedo5,
+                fps: "64.98 FPS",
+                status: "",
+                isOurs: true,
+            },
+            {
+                method: "NeDO (Ours)",
+                setting: "1/300 s, 20 iter.",
+                image: twoLayersNedo20,
+                fps: "28.40 FPS",
+                status: "",
+                isOurs: true,
+            },
+        ],
+        rows: [
+            {
+                method: "ContourCraft",
+                timestep: "1/30 s",
+                self: "0.78",
+                layer: "0.12",
+                body: "4.54",
+                fps: "11.65",
+            },
+            {
+                method: "ContourCraft",
+                timestep: "1/300 s",
+                self: "1343.35",
+                layer: "1.18",
+                body: "7.51",
+                fps: "0.25",
+            },
+            {
+                method: "SENC",
+                timestep: "1/30 s",
+                self: "1218.14",
+                layer: "309.18",
+                body: "47.92",
+                fps: "12.62",
+            },
+            {
+                method: "SENC",
+                timestep: "1/300 s",
+                self: "4284.11",
+                layer: "75.69",
+                body: "187.84",
+                fps: "1.59",
+            },
+            {
+                method: "ClothTransformer",
+                timestep: "1/60 s",
+                self: "20091.10",
+                layer: "23946.45",
+                body: "171.82",
+                fps: "53.58",
+                failed: true,
+            },
+            {
+                method: "VBD",
+                timestep: "1/300 s",
+                iter: "5",
+                self: "0",
+                layer: "0",
+                body: "294.18",
+                fps: "12.12",
+            },
+            {
+                method: "VBD",
+                timestep: "1/300 s",
+                iter: "20",
+                self: "0",
+                layer: "0",
+                body: "2.28",
+                fps: "4.67",
+            },
+            {
+                method: "GIPC",
+                timestep: "1/300 s",
+                self: "0",
+                layer: "0",
+                body: "0",
+                fps: "0.28",
+            },
+            {
+                method: "NeDO (Ours)",
+                timestep: "1/300 s",
+                iter: "5",
+                self: "0",
+                layer: "0",
+                body: "0",
+                fps: "64.98",
+                ours: true,
+                bestFps: true,
+            },
+            {
+                method: "NeDO (Ours)",
+                timestep: "1/300 s",
+                iter: "20",
+                self: "0",
+                layer: "0",
+                body: "0",
+                fps: "28.40",
+                ours: true,
+            },
+        ],
+    },
+    {
+        title: "Breaking (t = 26.33 s)",
+        tableCaption:
+            "Intersection and performance on Breaking (27.4K triangles)",
+        summary: "Comparison on Breaking (t = 26.33 s).",
+        caption:
+            "Failing runs are shown at their failure time. During rapid floorwork, ClothTransformer runs out of memory and VBD diverges to NaN, whereas NeDO (20 iterations) remains stable and penetration-free throughout the sequence.",
+        panels: [
+            {
+                method: "ContourCraft",
+                setting: "1/30 s",
+                image: breakingCc30,
+                fps: "1.07 FPS",
+                status: "",
+                isOurs: false,
+            },
+            {
+                method: "ContourCraft",
+                setting: "1/300 s",
+                image: breakingCc300,
+                fps: "0.29 FPS",
+                status: "",
+                isOurs: false,
+            },
+            {
+                method: "SENC",
+                setting: "1/30 s",
+                image: breakingSenc30,
+                fps: "19.55 FPS",
+                status: "",
+                isOurs: false,
+            },
+            {
+                method: "SENC",
+                setting: "1/300 s",
+                image: breakingSenc300,
+                fps: "2.22 FPS",
+                status: "",
+                isOurs: false,
+            },
+            {
+                method: "ClothTransformer",
+                setting: "1/60 s",
+                image: breakingCt,
+                fps: "",
+                status: "OOM after t = 13.02 s",
+                isOurs: false,
+            },
+            {
+                method: "VBD",
+                setting: "1/300 s, 5 iter.",
+                image: breakingVbd5,
+                fps: "",
+                status: "NaN after t = 7.10 s",
+                isOurs: false,
+            },
+            {
+                method: "VBD",
+                setting: "1/300 s, 20 iter.",
+                image: breakingVbd20,
+                fps: "",
+                status: "NaN after t = 11.60 s",
+                isOurs: false,
+            },
+            {
+                method: "GIPC",
+                setting: "1/300 s",
+                image: breakingIpc,
+                fps: "0.13 FPS",
+                status: "",
+                isOurs: false,
+            },
+            {
+                method: "NeDO (Ours)",
+                setting: "1/300 s, 5 iter.",
+                image: breakingNedo5,
+                fps: "",
+                status: "NaN after t = 11.63 s",
+                isOurs: true,
+            },
+            {
+                method: "NeDO (Ours)",
+                setting: "1/300 s, 20 iter.",
+                image: breakingNedo20,
+                fps: "21.55 FPS",
+                status: "",
+                isOurs: true,
+            },
+        ],
+        rows: [
+            {
+                method: "ContourCraft",
+                timestep: "1/30 s",
+                self: "1712.97",
+                layer: "332.97",
+                body: "1573.95",
+                fps: "1.07",
+            },
+            {
+                method: "ContourCraft",
+                timestep: "1/300 s",
+                self: "544.17",
+                layer: "317.50",
+                body: "728.20",
+                fps: "0.29",
+            },
+            {
+                method: "SENC",
+                timestep: "1/30 s",
+                self: "1460.06",
+                layer: "1223.63",
+                body: "868.79",
+                fps: "19.55",
+            },
+            {
+                method: "SENC",
+                timestep: "1/300 s",
+                self: "4600.44",
+                layer: "978.39",
+                body: "894.31",
+                fps: "2.22",
+            },
+            {
+                method: "ClothTransformer",
+                timestep: "1/60 s",
+                failed: true,
+                failedLabel: "Failed (OOM)",
+            },
+            {
+                method: "VBD",
+                timestep: "1/300 s",
+                iter: "5",
+                failed: true,
+                failedLabel: "Failed (NaN)",
+            },
+            {
+                method: "VBD",
+                timestep: "1/300 s",
+                iter: "20",
+                failed: true,
+                failedLabel: "Failed (NaN)",
+            },
+            {
+                method: "GIPC",
+                timestep: "1/300 s",
+                self: "0",
+                layer: "0",
+                body: "0",
+                fps: "0.13",
+            },
+            {
+                method: "NeDO (Ours)",
+                timestep: "1/300 s",
+                iter: "5",
+                ours: true,
+                failed: true,
+                failedLabel: "Failed (NaN)",
+            },
+            {
+                method: "NeDO (Ours)",
+                timestep: "1/300 s",
+                iter: "20",
+                self: "0",
+                layer: "0",
+                body: "0",
+                fps: "21.55",
+                ours: true,
+                bestFps: true,
+            },
+        ],
+    },
+];
+
+const buildTableRows = (rows: QuantitativeRow[]) =>
+    rows.map((row, index) => {
+        const isFirstInGroup =
+            index === 0 || rows[index - 1].method !== row.method;
+        const isLastInGroup =
+            index === rows.length - 1 || rows[index + 1].method !== row.method;
+        let rowSpan = 0;
+        if (isFirstInGroup) {
+            rowSpan = 1;
+            while (
+                index + rowSpan < rows.length &&
+                rows[index + rowSpan].method === row.method
+            ) {
+                rowSpan += 1;
+            }
+        }
+        return { ...row, rowSpan, isLastInGroup };
+    });
+
+const showcaseSections = [
+    {
+        title: "Generalize to Multi-Layer Garments",
+        videos: [
+            {
+                src: breakingVideo,
+                poster: breakingPoster,
+                label: "Layered outfit during a breaking dance sequence",
+                summary: "Breaking dance (27.4K triangles, 21.55 eff. FPS).",
+                caption:
+                    "Fast floorwork with wide jacket–shirt separation and dense body contact remains stable and penetration-free.",
+                width: 1920,
+                height: 1080,
+            },
+            {
+                src: stairsVideo,
+                poster: stairsPoster,
+                label: "Layered clothing in motion on stairs",
+                summary: "Climbing stairs in a layered outfit.",
+                caption:
+                    "Repeated leg–skirt contact and overlapping jacket motion stay cleanly resolved with zero inter-layer penetration.",
+                width: 1920,
+                height: 1080,
+            },
+            {
+                src: leapVideo,
+                poster: leapPoster,
+                label: "Layered dress during a leap",
+                summary: "Mid-air leap in a two-layer dress.",
+                caption:
+                    "Rapid full-body acceleration lifts the inner hem and swings the outer jacket cleanly without entanglement.",
+                width: 1920,
+                height: 1080,
+            },
+            {
+                src: basketballVideo,
+                poster: basketballPoster,
+                label: "Layered garments during basketball footwork",
+                summary:
+                    "Basketball footwork (41.1K triangles, 19.30 eff. FPS).",
+                caption:
+                    "Abrupt pivots and direction changes across a three-piece layered outfit maintain crisp folds and penetration-free contact.",
+                width: 1920,
+                height: 1080,
+            },
+        ],
+    },
+    {
+        title: "Generalize to Robotic Manipulation Tasks and Cloth-Object Interactions",
+        videos: [
+            {
+                src: frankaVideo,
+                poster: frankaPoster,
+                label: "Franka robot folding a shirt",
+                summary:
+                    "Franka robot folding a shirt (12.7K triangles, 134.04 eff. FPS).",
+                caption:
+                    "Grasping, dragging, and folding fabric over a tabletop runs faster than real time with zero self-intersection.",
+                width: 1920,
+                height: 1080,
+            },
+            {
+                src: fiveLayersVideo,
+                poster: fiveLayersPoster,
+                label: "Five layers of cloth draping together",
+                summary:
+                    "Five cloth layers draping over a sphere (25.0K triangles, 66.81 eff. FPS).",
+                caption:
+                    "Simultaneous multi-layer stacking and cloth–object contact settle smoothly without interpenetration across layers.",
+                width: 1920,
+                height: 1080,
+            },
+        ],
+    },
+    {
+        title: "Generalize to Novel Energy Formulations",
+        videos: [
+            {
+                src: rumbaVideo,
+                poster: rumbaPoster,
+                label: "Skirt moving during a rumba dance",
+                summary:
+                    "Unseen stitching energy: rumba dress (29.5K triangles, 76.68 eff. FPS).",
+                caption:
+                    "NeDO directly handles seam-stitching constraints unseen during training while keeping the pleated skirt smooth and penetration-free.",
+                width: 1920,
+                height: 1080,
+            },
+            {
+                src: kickVideo,
+                poster: kickPoster,
+                label: "Skirt motion during a kick",
+                summary:
+                    "Unseen stitching energy: tiered skirt kick (58.7K triangles, 13.62 eff. FPS).",
+                caption:
+                    "Multi-panel stitched tiers stay intact through high-velocity leg motion and layered self-contact.",
+                width: 1920,
+                height: 1080,
+            },
+            {
+                src: crumpleVideo,
+                poster: crumplePoster,
+                label: "Sheet crumpling and falling",
+                summary:
+                    "Unseen plasticity: crumpling sheet (7.2K triangles, 31.70 eff. FPS).",
+                caption:
+                    "Incorporating an unseen elastoplastic formulation produces sharp permanent creases as the sheet collapses and hits the ground.",
+                width: 1920,
+                height: 1080,
+            },
+            {
+                src: canVideo,
+                poster: canPoster,
+                label: "Can crushed between plates",
+                summary: "Unseen plasticity: crushing a can.",
+                caption:
+                    "Under an unseen plasticity model, the thin-shell sidewalls buckle under compression and retain permanent folds after the plate lifts.",
+                width: 1280,
+                height: 720,
+            },
+        ],
+    },
+    {
+        title: "Generalize to Volumetric Bodies",
+        videos: [
+            {
+                src: armadilloVideo,
+                poster: armadilloPoster,
+                label: "Armadillo model under extreme stretch",
+                summary: "Volumetric armadillo under extreme stretch.",
+                caption:
+                    "Although trained only on single-layer cloth, NeDO generalizes directly to tetrahedral volumetric elasticity and stays stable under severe elongation.",
+                width: 1920,
+                height: 1080,
+            },
+        ],
+    },
+    {
+        title: "Generalize to Topological Changes",
+        videos: [
+            {
+                src: pullVideo,
+                poster: pullPoster,
+                label: "Cloth tearing under tension",
+                summary: "Cloth tearing under tension.",
+                caption:
+                    "NeDO handles dynamic mesh topology changes as a tear initiates at the lower edge and propagates until the sheet splits apart.",
+                width: 1920,
+                height: 1440,
+            },
+            {
+                src: spikeVideo,
+                poster: spikePoster,
+                label: "Spike puncturing cloth",
+                summary: "Spike puncturing cloth.",
+                caption:
+                    "A rising spike pierces the fabric from below, with topology updating continuously as the opening widens around the shaft.",
+                width: 1920,
+                height: 1440,
+            },
+            {
+                src: ballClothVideo,
+                poster: ballClothPoster,
+                label: "Ball punching through cloth",
+                summary: "Ball punching through cloth.",
+                caption:
+                    "High-speed impact tears a clean circular opening through the sheet while the surrounding fabric settles stably.",
+                width: 1920,
+                height: 1440,
+            },
+            {
+                src: ballGlassVideo,
+                poster: ballGlassPoster,
+                label: "Ball shattering a glass",
+                summary: "Ball shattering a glass.",
+                caption:
+                    "Lateral impact triggers brittle fracture, dynamically splitting the vessel into scattering fragments.",
+                width: 1280,
+                height: 720,
+            },
+            {
+                src: dropGlassVideo,
+                poster: dropGlassPoster,
+                label: "Glass shattering on impact with the floor",
+                summary: "Falling glass shattering on impact.",
+                caption:
+                    "Edge-first contact with the floor breaks the glass into multiple fragments that scatter cleanly on impact.",
+                width: 1280,
+                height: 720,
+            },
+        ],
+    },
+    {
+        title: "Recovery from Extreme Initializations",
+        videos: [
+            {
+                src: flatInitVideo,
+                poster: flatInitPoster,
+                label: "Teapot recovery from a flat initialization",
+                summary: "Recovery from a flattened initialization.",
+                caption:
+                    "Starting from a completely planar, degenerate mesh, NeDO iteratively recovers the full 3D teapot geometry.",
+                width: 1920,
+                height: 1080,
+            },
+            {
+                src: randomInitVideo,
+                poster: randomInitPoster,
+                label: "Teapot recovery from a random initialization",
+                summary: "Recovery from a randomized initialization.",
+                caption:
+                    "Even from heavily tangled, randomized vertex positions, the learned iterations reliably converge back to the smooth rest shape.",
+                width: 1920,
+                height: 1080,
+            },
+        ],
+    },
+    {
+        title: "More Results",
+        videos: [
+            {
+                src: twistVideo,
+                poster: twistPoster,
+                label: "Twisting deformation of a suspended sheet",
+                summary:
+                    "Extreme twisting of a suspended sheet (4.8K triangles, 143.96 eff. FPS).",
+                caption:
+                    "Tight torsional winding generates dense spiral folds and heavy self-contact while remaining fast and intersection-free.",
+                width: 1080,
+                height: 1440,
+            },
+            {
+                src: bendVideo,
+                poster: bendPoster,
+                label: "Blue garment during a forward bend",
+                summary: "Deep forward bend.",
+                caption:
+                    "Tight torso–garment contact during a deep bend and recovery stays smooth and free of body penetration.",
+                width: 1920,
+                height: 1080,
+            },
+        ],
+    },
+];
+
+const authors = [
+    {
+        name: "Jingyu Zhou",
+        url: "https://zhoujingyu.com/",
+        mark: "*",
+        affiliation: 1,
+    },
+    {
+        name: "Chenyang Zhou",
+        url: "https://github.com/baiiXin/",
+        mark: "*",
+        affiliation: 1,
+    },
+    {
+        name: "Junjie Cao",
+        url: "https://jjcao.github.io/",
+        mark: "†",
+        affiliation: 1,
+    },
+    {
+        name: "Miles Macklin",
+        url: "https://mmacklin.com/",
+        mark: "",
+        affiliation: 2,
+    },
+    {
+        name: "Anka He Chen",
+        url: "https://ankachan.github.io/",
+        mark: "†",
+        affiliation: 2,
+    },
+];
+
+const showAbstract = false;
+const abstractParagraphs = [
+    "We introduce Neural Deformable Optimizer (NeDO), a learned iterative solver for cloth simulation. It is capable of iteratively minimizing the incremental potential of implicit Euler, so numerical techniques such as penetration truncation can be interleaved with the learned iterations to achieve robust and penetration-free simulation.",
+    // NeDO is built on a graph neural network that takes the simplest information, the current and previous gradients of the potential and the previous update, and outputs the vertex position update of one optimization step.
+    "NeDO is trained fully unsupervised, without a teacher solver or simulation data: the incremental potential itself is the training loss. Compared with traditional numerical solvers, NeDO reaches a residual two orders of magnitude lower than VBD and four orders lower than Newton in the same wall-clock time, and runs faster than real-time on a two-layer outfit with 45K triangles on a single commodity GPU. In our tests, NeDO is also far less sensitive than traditional solvers to high mesh resolution, stiffness ratio, and mass ratio, and is stable under extreme deformation. Unlike learned one-shot simulators, which cannot be iterated to convergence and accumulate hundreds to thousands of intersections per frame, NeDO completes the same sequences with zero intersections. Since every iterate is an ordinary optimization state, more iterations buy more accuracy: a small budget runs fast, and a sufficient budget reaches numerical convergence.",
+    "With only around 110K parameters, NeDO is trained only on a small amount of single-layer garment data, and takes less than 2 hours on a single commodity GPU to converge. NeDO generalizes to multi-layer garments and diverse unseen scenarios, including new energy formulations, volumetric objects and robotic manipulation tasks, while remaining penetration-free.",
+];
+const mainPoster = await getImage({
+    src: nedoPoster,
+    width: Math.min(nedoPoster.width, 1280),
+    format: "webp",
+    layout: "none",
+});
+
+const resolvedShowcaseSections = await Promise.all(
+    showcaseSections.map(async (section) => ({
+        ...section,
+        videos: await Promise.all(
+            section.videos.map(async (video) => ({
+                ...video,
+                posterSrc: (
+                    await getImage({
+                        src: video.poster,
+                        width: Math.min(video.poster.width, 1280),
+                        format: "webp",
+                        layout: "none",
+                    })
+                ).src,
+            })),
+        ),
+    })),
+);
+---
+
+<html lang="en">
+    <head>
+        <BaseHead
+            title={`Neural Deformable Optimizer — ${SITE_TITLE}`}
+            cover={teaser}
+            description={showAbstract
+                ? abstractParagraphs.join(" ")
+                : "Project page for Neural Deformable Optimizer (NeDO)."}
+        />
+    </head>
+    <body>
+        <main class="paper">
+            <header>
+                <h1>Neural Deformable Optimizer</h1>
+                <ul class="authors" aria-label="Authors">
+                    {
+                        authors.map(({ name, url, affiliation, mark }) => (
+                            <li>
+                                <>
+                                    <a class="link" href={url}>
+                                        {name}
+                                    </a>
+                                    <sup>
+                                        {affiliation}
+                                        {mark}
+                                    </sup>
+                                </>
+                            </li>
+                        ))
+                    }
+                </ul>
+                <p class="institutions">
+                    <span><sup>1</sup> Dalian University of Technology</span>
+                    <span><sup>2</sup> NVIDIA</span>
+                </p>
+                <p>
+                    <sup>*</sup> Equal contribution · <sup>†</sup> Corresponding authors
+                </p>
+                <div class="paper-resources">
+                    <button type="button" disabled title="Coming soon"
+                        >Paper</button
+                    >
+                    <button type="button" disabled title="Coming soon"
+                        >Code</button
+                    >
+                </div>
+            </header>
+            <figure>
+                <Image
+                    src={teaser}
+                    alt="Three figures in the training set on the left. Generalization examples include layered garments on moving figures and robotic arms manipulating cloth."
+                    class="teaser"
+                    sizes="(min-width: 68rem) 66rem, calc(100vw - 2rem)"
+                    priority
+                />
+                <figcaption>
+                    The training set of our method consists of 15 garment assets
+                    and 56 human motion sequences. The training process is fully <strong
+                        >unsupervised</strong
+                    > and takes <strong>only 98 minutes</strong> on a single NVIDIA
+                    RTX 4090 GPU. Once trained, our method <strong
+                        >generalizes without any retraining or fine-tuning</strong
+                    > to unseen scenarios, including multi-layer garments, novel energy
+                    formulations, robotic manipulation tasks, and even volumetric
+                    bodies, while remaining <strong>penetration-free</strong>.
+                </figcaption>
+            </figure>
+            <figure>
+                <video
+                    class="main-video"
+                    src={nedoVideo}
+                    poster={mainPoster.src}
+                    aria-label="Neural Deformable Optimizer video"
+                    width="1920"
+                    height="1080"
+                    controls
+                    playsinline
+                    preload="metadata"></video>
+                <figcaption>
+                    <strong>Overview of NeDO.</strong> Trained unsupervised on single-layer
+                    garments, NeDO generalizes without retraining to multi-layer outfits,
+                    robotic manipulation, novel energy formulations, volumetric bodies,
+                    and topological changes while remaining penetration-free.
+                </figcaption>
+            </figure>
+            {
+                showAbstract && (
+                    <section>
+                        <h2 class="abstract-heading">Abstract</h2>
+                        {abstractParagraphs.map((paragraph) => (
+                            <p>{paragraph}</p>
+                        ))}
+                    </section>
+                )
+            }
+            <SimulationExamples />
+            <section class="wide-section">
+                <h2>Convergence Comparison</h2>
+                <figure>
+                    <div class="figure-frame">
+                        <Image
+                            src={residual}
+                            alt="Three cloth simulation scenes on the left, followed by two log-scale convergence plots comparing NeDO against Block-Jacobi, L-BFGS, Newton, and VBD by relative residual versus iterations and versus wall-clock time in milliseconds."
+                            class="wide-figure"
+                            sizes="(min-width: 68rem) 66rem, calc(100vw - 2rem)"
+                        />
+                    </div>
+                    <figcaption>
+                        <strong
+                            >Relative residual vs. iterations and wall-clock
+                            time.</strong
+                        > Compared against Block-Jacobi, L-BFGS, Newton, and VBD on
+                        three cloth simulation scenes, NeDO matches Newton's per-iteration
+                        convergence rate while converging far faster in wall-clock
+                        time—reaching a residual two orders of magnitude lower than
+                        VBD and four orders lower than Newton within the same time
+                        budget.
+                    </figcaption>
+                </figure>
+            </section>
+            <section class="wide-section">
+                <h2>Comparisons with Existing Methods</h2>
+                <div class="qualitative-groups">
+                    {
+                        qualitativeComparisons.map(
+                            ({
+                                title,
+                                tableCaption,
+                                summary,
+                                caption,
+                                panels,
+                                rows,
+                            }) => (
+                                <div class="qualitative-group">
+                                    <div class="qualitative-header">
+                                        <h3 class="qualitative-title">
+                                            {title}
+                                        </h3>
+                                        <span
+                                            class="qualitative-hint"
+                                            aria-hidden="true"
+                                        >
+                                            Swipe →
+                                        </span>
+                                    </div>
+                                    <div class="panel-grid">
+                                        {panels.map(
+                                            ({
+                                                method,
+                                                setting,
+                                                image,
+                                                fps,
+                                                status,
+                                                isOurs,
+                                            }) => (
+                                                <figure
+                                                    class:list={[
+                                                        "panel-card",
+                                                        isOurs &&
+                                                            !status &&
+                                                            "panel-card--ours",
+                                                        status &&
+                                                            "panel-card--failed",
+                                                    ]}
+                                                >
+                                                    <div class="panel-header">
+                                                        <span class="panel-method">
+                                                            {method}
+                                                        </span>
+                                                        <span class="panel-setting">
+                                                            {setting}
+                                                        </span>
+                                                    </div>
+                                                    <div class="panel-media">
+                                                        <Image
+                                                            src={image}
+                                                            alt={`${title} — ${method} (${setting})${fps ? `, ${fps}` : ""}${status ? `: ${status}` : ""}`}
+                                                            sizes="(min-width: 68rem) 200px, (min-width: 48rem) 19vw, 168px"
+                                                        />
+                                                    </div>
+                                                    {(fps || status) && (
+                                                        <figcaption class="panel-meta">
+                                                            {fps && (
+                                                                <span class="panel-fps">
+                                                                    {fps}
+                                                                </span>
+                                                            )}
+                                                            {status && (
+                                                                <span class="panel-status">
+                                                                    {status}
+                                                                </span>
+                                                            )}
+                                                        </figcaption>
+                                                    )}
+                                                </figure>
+                                            ),
+                                        )}
+                                    </div>
+                                    <p class="wide-caption">
+                                        <strong>{summary}</strong> {caption}
+                                    </p>
+                                    <div class="group-table">
+                                        <div class="table-scroll">
+                                            <table class="metrics-table">
+                                                <caption class="sr-only">
+                                                    {tableCaption}
+                                                </caption>
+                                                <thead>
+                                                    <tr>
+                                                        <th scope="col">
+                                                            Method
+                                                        </th>
+                                                        <th scope="col">
+                                                            Time Step
+                                                        </th>
+                                                        <th scope="col">
+                                                            Iterations
+                                                        </th>
+                                                        <th scope="col">
+                                                            I<sub>self</sub> ↓
+                                                        </th>
+                                                        <th scope="col">
+                                                            I<sub>layer</sub> ↓
+                                                        </th>
+                                                        <th scope="col">
+                                                            I<sub>body</sub> ↓
+                                                        </th>
+                                                        <th scope="col">
+                                                            Effective FPS ↑
+                                                        </th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {buildTableRows(rows).map(
+                                                        (row) => (
+                                                            <tr
+                                                                class:list={[
+                                                                    row.ours &&
+                                                                        "row-ours",
+                                                                    row.failed &&
+                                                                        "row-failed",
+                                                                    !row.isLastInGroup &&
+                                                                        "row-grouped",
+                                                                ]}
+                                                            >
+                                                                {row.rowSpan >
+                                                                    0 && (
+                                                                    <th
+                                                                        scope={
+                                                                            row.rowSpan >
+                                                                            1
+                                                                                ? "rowgroup"
+                                                                                : "row"
+                                                                        }
+                                                                        rowspan={
+                                                                            row.rowSpan >
+                                                                            1
+                                                                                ? row.rowSpan
+                                                                                : undefined
+                                                                        }
+                                                                    >
+                                                                        {
+                                                                            row.method
+                                                                        }
+                                                                    </th>
+                                                                )}
+                                                                <td class="cell-config">
+                                                                    {
+                                                                        row.timestep
+                                                                    }
+                                                                </td>
+                                                                <td class="cell-config">
+                                                                    {row.iter ??
+                                                                        "–"}
+                                                                </td>
+                                                                {row.failedLabel ? (
+                                                                    <td
+                                                                        colspan="4"
+                                                                        class="cell-failed"
+                                                                    >
+                                                                        {
+                                                                            row.failedLabel
+                                                                        }
+                                                                    </td>
+                                                                ) : (
+                                                                    <>
+                                                                        <td>
+                                                                            {row.self ===
+                                                                            "0" ? (
+                                                                                <strong>
+                                                                                    0
+                                                                                </strong>
+                                                                            ) : (
+                                                                                row.self
+                                                                            )}
+                                                                        </td>
+                                                                        <td>
+                                                                            {row.layer ===
+                                                                            "0" ? (
+                                                                                <strong>
+                                                                                    0
+                                                                                </strong>
+                                                                            ) : (
+                                                                                row.layer
+                                                                            )}
+                                                                        </td>
+                                                                        <td>
+                                                                            {row.body ===
+                                                                            "0" ? (
+                                                                                <strong>
+                                                                                    0
+                                                                                </strong>
+                                                                            ) : (
+                                                                                row.body
+                                                                            )}
+                                                                        </td>
+                                                                        <td>
+                                                                            {row.bestFps ? (
+                                                                                <strong>
+                                                                                    {
+                                                                                        row.fps
+                                                                                    }
+                                                                                </strong>
+                                                                            ) : (
+                                                                                row.fps
+                                                                            )}
+                                                                        </td>
+                                                                    </>
+                                                                )}
+                                                            </tr>
+                                                        ),
+                                                    )}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            ),
+                        )
+                    }
+                </div>
+                <p class="wide-caption table-note">
+                    I<sub>self</sub>, I<sub>layer</sub>, and I<sub>body</sub> report
+                    average intersecting triangle pairs per frame for self-contact,
+                    inter-layer contact, and cloth–body contact. Effective FPS is
+                    measured at a 60 Hz rendering target.
+                </p>
+            </section>
+            <div class="comparison">
+                <table>
+                    <caption
+                        >Comparisons of Parameters and Training Time</caption
+                    >
+                    <thead>
+                        <tr
+                            ><th scope="col">Method</th><th scope="col"
+                                >Parameters (M)</th
+                            ><th scope="col">Training time</th></tr
+                        >
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">NeDO (Ours)</th>
+                            <td><strong>0.11</strong></td>
+                            <td><strong>98 min</strong></td>
+                        </tr>
+                        <tr
+                            ><th scope="row">HOOD</th><td>5.15</td><td
+                                >≥ 24 h</td
+                            ></tr
+                        >
+                        <tr
+                            ><th scope="row">ContourCraft</th><td>8.52</td><td
+                                >≥ 48 h</td
+                            ></tr
+                        >
+                        <tr
+                            ><th scope="row">SENC</th><td>5.78</td><td
+                                >≥ 48 h</td
+                            ></tr
+                        >
+                        <tr
+                            ><th scope="row">ClothTransformer</th><td>140.90</td
+                            ><td>≥ 300 h</td></tr
+                        >
+                    </tbody>
+                </table>
+            </div>
+            {
+                resolvedShowcaseSections.map(({ title, videos }) => (
+                    <section class="showcase-section">
+                        <h2>{title}</h2>
+                        {videos.map(
+                            ({
+                                src,
+                                posterSrc,
+                                label,
+                                summary,
+                                caption,
+                                width,
+                                height,
+                            }) => (
+                                <figure>
+                                    <video
+                                        class:list={[
+                                            { portrait: height > width },
+                                        ]}
+                                        style={`--video-aspect: ${width} / ${height}; --video-ratio: ${width / height};`}
+                                        {src}
+                                        poster={posterSrc}
+                                        aria-label={label}
+                                        {width}
+                                        {height}
+                                        controls
+                                        playsinline
+                                        preload="none"
+                                    />
+                                    <figcaption>
+                                        <strong>{summary}</strong> {caption}
+                                    </figcaption>
+                                </figure>
+                            ),
+                        )}
+                    </section>
+                ))
+            }
+        </main>
+    </body>
+</html>
+
+<style>
+    .paper {
+        --content-width: 40rem;
+        display: grid;
+        gap: 2.5rem;
+        max-width: 68rem;
+        margin-block: 0;
+        margin-inline: auto;
+        padding: 1.5rem 1rem 3rem;
+    }
+
+    header {
+        text-align: center;
+    }
+
+    .comparison,
+    section {
+        width: min(100%, var(--content-width));
+        min-width: 0;
+        margin-inline: auto;
+    }
+
+    .wide-section {
+        width: 100%;
+    }
+
+    .wide-section > h2 {
+        width: min(100%, var(--content-width));
+        margin: 0 auto 1rem;
+    }
+
+    .qualitative-groups {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 3rem;
+    }
+
+    .qualitative-group {
+        min-width: 0;
+    }
+
+    .group-table {
+        width: min(100%, var(--content-width));
+        margin: 1.5rem auto 0;
+    }
+
+    .qualitative-header {
+        display: flex;
+        width: 100%;
+        margin: 0 0 0.75rem;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.75rem;
+    }
+
+    .qualitative-title {
+        color: var(--text-strong);
+        font-size: 0.9375rem;
+        font-weight: 600;
+        line-height: 1.4;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .qualitative-hint {
+        color: var(--text-dim);
+        font-size: 0.75rem;
+        line-height: 1;
+    }
+
+    .panel-grid {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: clamp(8.25rem, 38vw, 10.5rem);
+        gap: 0.625rem;
+        margin-inline: -1rem;
+        padding-inline: 1rem;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        scroll-padding-inline: 1rem;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+    }
+
+    .panel-grid::-webkit-scrollbar {
+        display: none;
+    }
+
+    .panel-card {
+        display: grid;
+        grid-template-rows: auto auto 1fr;
+        align-content: start;
+        gap: 0.375rem;
+        scroll-snap-align: start;
+    }
+
+    .panel-header {
+        display: grid;
+        gap: 0.125rem;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .panel-method {
+        color: var(--text-strong);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        line-height: 1.25;
+    }
+
+    .panel-setting {
+        color: var(--text-dim);
+        font-size: 0.6875rem;
+        line-height: 1.25;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .panel-media {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 0.5rem;
+        background: #fff;
+        overflow: hidden;
+    }
+
+    .panel-card--ours .panel-media {
+        border-color: var(--text-strong);
+    }
+
+    .panel-media :global(img) {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+
+    .panel-meta {
+        display: grid;
+        gap: 0.125rem;
+        width: 100%;
+        margin: 0;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .panel-fps {
+        color: var(--text-dim);
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        line-height: 1.3;
+    }
+
+    .panel-card--ours .panel-fps {
+        color: var(--text-strong);
+        font-weight: 600;
+    }
+
+    .panel-status {
+        color: var(--text-dim);
+        font-size: 0.6875rem;
+        line-height: 1.3;
+        text-wrap: balance;
+    }
+
+    .panel-card--failed .panel-status {
+        color: light-dark(oklch(50% 0.17 25), oklch(74% 0.15 25));
+    }
+
+    .wide-caption {
+        width: min(100%, var(--content-width));
+        margin: 0.75rem auto 0;
+        color: var(--text-muted);
+        font-size: 0.875rem;
+        line-height: 1.6;
+        text-align: left;
+        text-wrap: pretty;
+    }
+
+    .wide-caption strong {
+        color: var(--text-strong);
+        font-weight: 600;
+    }
+
+    .figure-frame {
+        background: #fff;
+        border-radius: 0.5rem;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .figure-frame {
+            padding: clamp(0.5rem, 1.5vw, 1rem);
+        }
+    }
+
+    .comparison,
+    .table-scroll {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+    }
+
+    h2,
+    caption {
+        color: var(--text-strong);
+        font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+        font-weight: 600;
+        line-height: 1.3;
+        letter-spacing: -0.015em;
+        text-align: start;
+        text-wrap: balance;
+    }
+
+    caption {
+        margin-bottom: 0.75rem;
+    }
+
+    th,
+    td {
+        padding: 0.5rem clamp(0.25rem, 1vw, 0.75rem);
+        border-bottom: 1px solid var(--border);
+        text-align: end;
+    }
+
+    thead th {
+        vertical-align: bottom;
+    }
+
+    th:first-child {
+        text-align: start;
+    }
+
+    tbody th {
+        font-weight: 400;
+    }
+
+    .metrics-table th,
+    .metrics-table td {
+        padding: 0.45rem 0.4375rem;
+        font-size: 0.8125rem;
+        white-space: nowrap;
+    }
+
+    .metrics-table thead th {
+        line-height: 1.25;
+        white-space: normal;
+    }
+
+    .metrics-table th:first-child {
+        padding-inline-start: 0;
+    }
+
+    .metrics-table th:last-child,
+    .metrics-table td:last-child {
+        padding-inline-end: 0;
+    }
+
+    .metrics-table .row-grouped td {
+        border-bottom-color: light-dark(oklch(95.5% 0 0), oklch(26% 0 0));
+    }
+
+    .metrics-table .row-ours th {
+        color: var(--text-strong);
+        font-weight: 500;
+    }
+
+    .metrics-table .row-failed td:not(.cell-config),
+    .metrics-table .cell-failed {
+        color: light-dark(oklch(50% 0.17 25), oklch(74% 0.15 25));
+    }
+
+    .metrics-table .cell-config {
+        color: var(--text-dim);
+    }
+
+    .table-note {
+        margin-top: 1.25rem;
+        color: var(--text-dim);
+        font-size: 0.8125rem;
+        line-height: 1.6;
+    }
+
+    .paper-resources {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+    .paper-resources button {
+        border: 1px solid var(--border-strong);
+        border-radius: 999px;
+        background: transparent;
+        padding: 0.4rem 1rem;
+        color: var(--text-dim);
+        font: inherit;
+    }
+
+    .paper-resources button:disabled {
+        cursor: not-allowed;
+    }
+
+    .showcase-section > h2 {
+        margin-bottom: 1rem;
+    }
+
+    .showcase-section > figure + figure {
+        margin-top: 2.25rem;
+    }
+
+    .teaser,
+    .wide-figure,
+    video {
+        display: block;
+        height: auto;
+    }
+
+    video {
+        margin-inline: auto;
+    }
+
+    .teaser,
+    .wide-figure,
+    .main-video {
+        width: 100%;
+    }
+
+    .main-video {
+        aspect-ratio: 16 / 9;
+    }
+
+    .showcase-section video {
+        width: 100%;
+        aspect-ratio: var(--video-aspect);
+    }
+
+    .showcase-section video.portrait {
+        width: min(100%, calc(28rem * var(--video-ratio)));
+    }
+
+    figcaption {
+        width: min(100%, var(--content-width));
+        margin: 0.625rem auto 0;
+        color: var(--text-muted);
+        font-size: 0.875rem;
+        line-height: 1.6;
+        text-align: left;
+        hyphens: none;
+        text-wrap: pretty;
+    }
+
+    figcaption strong {
+        color: var(--text-strong);
+        font-weight: 600;
+    }
+
+    .authors,
+    .institutions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.25rem 1.25rem;
+    }
+
+    .authors,
+    header > p {
+        margin-top: 0.5rem;
+    }
+
+    .authors {
+        padding: 0;
+        list-style: none;
+    }
+
+    .authors li {
+        white-space: nowrap;
+    }
+
+    h1 {
+        color: var(--text-strong);
+        font-size: clamp(2.25rem, 6vw, 3rem);
+        font-weight: 600;
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+    }
+
+    p {
+        margin-top: 0.75rem;
+        color: var(--text-muted);
+        line-height: 1.625;
+        text-wrap: pretty;
+    }
+
+    @media (width >= 40rem) {
+        .paper {
+            gap: 3.5rem;
+            padding: 3rem 1.5rem 5rem;
+        }
+
+        .panel-grid {
+            margin-inline: -1.5rem;
+            padding-inline: 1.5rem;
+            scroll-padding-inline: 1.5rem;
+        }
+
+        figcaption,
+        .wide-caption {
+            font-size: 0.9375rem;
+        }
+
+        .panel-fps,
+        .panel-status {
+            font-size: 0.75rem;
+        }
+    }
+
+    @media (width >= 48rem) {
+        .qualitative-header {
+            justify-content: center;
+        }
+
+        .qualitative-hint {
+            display: none;
+        }
+
+        .panel-grid {
+            grid-auto-flow: row;
+            grid-auto-columns: auto;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 1.25rem 0.75rem;
+            margin-inline: 0;
+            padding-inline: 0;
+            overflow-x: visible;
+            scroll-snap-type: none;
+        }
+
+        .panel-setting {
+            font-size: 0.75rem;
+        }
+    }
+</style>

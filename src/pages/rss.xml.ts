@@ -1,7 +1,7 @@
 import rss from "@astrojs/rss";
 import type { APIContext } from "astro";
 import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
-import { getSortedPosts } from "../utils/posts";
+import { getPostDescription, getSortedPosts } from "../utils/posts";
 
 export async function GET(context: APIContext) {
     const posts = await getSortedPosts();
@@ -10,7 +10,9 @@ export async function GET(context: APIContext) {
         description: SITE_DESCRIPTION,
         site: context.site!,
         items: posts.map((post) => ({
-            ...post.data,
+            title: post.data.title,
+            pubDate: post.data.pubDate,
+            description: getPostDescription(post.data),
             link: `/posts/${post.id}/`,
         })),
     });

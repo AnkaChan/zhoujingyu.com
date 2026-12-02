@@ -1,11 +1,9 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 
-type Props = HTMLAttributes<"a"> & {
-    mobile?: boolean;
-};
+type Props = HTMLAttributes<"a">;
 
-const { href, mobile = false, class: className, ...props } = Astro.props;
+const { href, class: className, ...props } = Astro.props;
 
 const normalizePath = (path: string) => path.replace(/\/+$/, "") || "/";
 const currentPath = normalizePath(Astro.url.pathname);
@@ -21,7 +19,7 @@ const isActive = normalizedHref
 <a
     href={href}
     aria-current={isActive ? "page" : undefined}
-    class:list={["nav-link", mobile && "nav-link--mobile", className]}
+    class:list={["nav-link", className]}
     {...props}
 >
     <slot />
@@ -36,7 +34,9 @@ const isActive = normalizedHref
         padding-inline: 0.75rem;
         font-size: 0.875rem;
         line-height: 1;
-        transition: all 150ms cubic-bezier(0, 0, 0.2, 1);
+        transition:
+            opacity 150ms cubic-bezier(0, 0, 0.2, 1),
+            scale 150ms cubic-bezier(0, 0, 0.2, 1);
 
         &:not([aria-current="page"]) {
             opacity: 0.6;
@@ -55,15 +55,6 @@ const isActive = normalizedHref
             outline: 2px solid var(--focus-ring);
             outline-offset: 3px;
         }
-    }
-
-    .nav-link--mobile {
-        width: 100%;
-        min-height: 3rem;
-        justify-content: flex-start;
-        border-radius: 0.25rem;
-        font-size: 1rem;
-        color: var(--text-strong);
     }
 
     @media (prefers-reduced-motion: reduce) {

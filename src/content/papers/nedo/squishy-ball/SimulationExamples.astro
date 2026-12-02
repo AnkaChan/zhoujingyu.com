@@ -1,0 +1,178 @@
+---
+import SquishyBallDemo from "./SquishyBallDemo.astro";
+
+const scenes = [
+    { scene: "ball", id: "squishy-ball-heading", label: "Squishy Ball" },
+    { scene: "cloth", id: "layered-cloth", label: "Cloth Sphere" },
+    { scene: "manipulation", id: "manipulation", label: "Manipulation" },
+] as const;
+---
+
+<section
+    class="wide-section"
+    aria-labelledby="simulation-heading"
+    data-simulation-examples
+>
+    <h2 id="simulation-heading">Interactive WebGPU Simulation</h2>
+    <div class="scene-tabs" role="tablist" aria-label="Simulation example">
+        {
+            scenes.map(({ id, label }, i) => (
+                <button
+                    type="button"
+                    id={id}
+                    role="tab"
+                    aria-selected={i === 0}
+                    tabindex={i === 0 ? 0 : -1}
+                >
+                    {label}
+                </button>
+            ))
+        }
+    </div>
+    {
+        scenes.map(({ scene, id }, i) => (
+            <div role="tabpanel" aria-labelledby={id} hidden={i !== 0}>
+                <SquishyBallDemo scene={scene} />
+            </div>
+        ))
+    }
+</section>
+
+<script>
+    import { mountSquishyBallDemo } from "./controller";
+
+    for (const gallery of document.querySelectorAll<HTMLElement>(
+        "[data-simulation-examples]",
+    )) {
+        const tabs = [
+            ...gallery.querySelectorAll<HTMLButtonElement>("[role=tab]"),
+        ];
+        const panels = [
+            ...gallery.querySelectorAll<HTMLElement>("[role=tabpanel]"),
+        ];
+        // Keep pristine markup for replay. Only the selected panel owns a live canvas.
+        const figures = panels.map((panel) => {
+            const figure = panel.querySelector("figure")!;
+            figure.remove();
+            return figure;
+        });
+        let active = -1;
+        let dispose: (() => void) | undefined;
+        function select(index: number) {
+            if (index === active) return;
+            dispose?.();
+            if (active >= 0) panels[active].replaceChildren();
+            active = index;
+            tabs.forEach((tab, i) => {
+                tab.setAttribute("aria-selected", String(i === active));
+                tab.tabIndex = i === active ? 0 : -1;
+                panels[i].hidden = i !== active;
+            });
+            const tab = tabs[active], strip = tab.parentElement!;
+            if (strip.scrollWidth > strip.clientWidth) {
+                // Keep deep links visible without scrolling the rest of the paper.
+                const bounds = strip.getBoundingClientRect(), button = tab.getBoundingClientRect();
+                strip.scrollLeft += Math.min(0, button.left - bounds.left) + Math.max(0, button.right - bounds.right);
+            }
+            const panel = panels[active];
+            panel.append(figures[active].cloneNode(true));
+            const root = panel.querySelector<HTMLElement>("[data-nedo-demo]")!;
+            dispose = mountSquishyBallDemo({
+                root,
+                meshUrl: root.dataset.meshUrl,
+                weightsUrl: root.dataset.weightsUrl!,
+                halfWeightsUrl: root.dataset.halfWeightsUrl,
+            });
+        }
+        const hashIndex = () =>
+            tabs.findIndex((tab) => "#" + tab.id === location.hash);
+        select(Math.max(0, hashIndex()));
+        tabs.forEach((tab, i) => {
+            tab.addEventListener("click", () => {
+                select(i);
+                history.replaceState(history.state, "", "#" + tab.id);
+            });
+            tab.addEventListener("keydown", (event) => {
+                let next: number;
+                switch (event.key) {
+                    case "ArrowRight":
+                        next = (i + 1) % tabs.length;
+                        break;
+                    case "ArrowLeft":
+                        next = (i + tabs.length - 1) % tabs.length;
+                        break;
+                    case "Home":
+                        next = 0;
+                        break;
+                    case "End":
+                        next = tabs.length - 1;
+                        break;
+                    default:
+                        return;
+                }
+                event.preventDefault();
+                tabs[next].focus();
+            });
+        });
+        window.addEventListener("hashchange", () => {
+            const index = hashIndex();
+            if (index >= 0) select(index);
+        });
+        window.addEventListener("pagehide", () => {
+            dispose?.();
+            dispose = undefined;
+            if (active >= 0) panels[active].replaceChildren();
+            active = -1;
+        });
+        window.addEventListener("pageshow", (event) => {
+            if (event.persisted) select(Math.max(0, hashIndex()));
+        });
+    }
+</script>
+
+<style>
+    section {
+        width: 100%;
+        min-width: 0;
+    }
+    h2 {
+        width: min(100%, var(--content-width));
+        margin: 0 auto 1rem;
+        color: var(--text-strong);
+        font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+        font-weight: 600;
+        line-height: 1.3;
+        letter-spacing: -0.015em;
+    }
+    .scene-tabs {
+        display: flex;
+        overflow-x: auto;
+        gap: 1.2rem;
+        margin-block-end: 0.75rem;
+        border-bottom: 1px solid var(--border);
+    }
+    [role="tab"] {
+        position: relative;
+        flex: none;
+        padding: 0.55rem 0.1rem;
+        color: var(--text-muted);
+        background: transparent;
+        border: 0;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    [aria-selected="true"] {
+        color: var(--text-strong);
+    }
+    [aria-selected="true"]::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        border-bottom: 2px solid currentColor;
+    }
+    [role="tab"]:focus-visible {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: -2px;
+    }
+</style>

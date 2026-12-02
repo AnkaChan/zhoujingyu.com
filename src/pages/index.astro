@@ -4,11 +4,10 @@ import FormattedDate from "../components/FormattedDate.astro";
 import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
 import { links } from "../data/links";
 import { getSortedPosts } from "../utils/posts";
-import { getSortedWorks, getWorkSlug } from "../utils/works";
 
 const education = [
     {
-        degree: "Master’s Student",
+        degree: "Master's Student",
         field: "Computational Mathematics",
         period: "2026–Present",
     },
@@ -19,19 +18,17 @@ const education = [
     },
 ];
 
-const recentPosts = (await getSortedPosts()).slice(0, 3);
-
-const recentPaintings = (await getSortedWorks()).slice(0, 3);
+const recentPosts = (await getSortedPosts()).slice(0, 5);
 ---
 
 <PageLayout title={SITE_TITLE} description={SITE_DESCRIPTION} lang="en">
     <header class="about-header">
-        <h1 class="about-title">About</h1>
+        <h1 class="sr-only">{SITE_TITLE}</h1>
         <p class="about-intro">
-            Hi, I am Zhou Jingyu / Jingyu Zhou / 周靖宇, currently pursuing a
-            master's degree in Computational Mathematics at the School of
-            Mathematical Sciences, Dalian University of Technology. My research
-            interests include computer vision and computer graphics.
+            Hi, I'm Jingyu Zhou (周靖宇), a master's student in Computational
+            Mathematics at the School of Mathematical Sciences, Dalian
+            University of Technology. My research interests include simulation
+            and computer graphics.
         </p>
         <div class="contact-list">
             <a
@@ -96,7 +93,7 @@ const recentPaintings = (await getSortedWorks()).slice(0, 3);
     </section>
 
     <section class="about-section">
-        <h2 class="section-title">Recent Writings</h2>
+        <h2 class="section-title">Recent Posts</h2>
         <ul class="recent-list">
             {
                 recentPosts.map((post) => (
@@ -114,40 +111,16 @@ const recentPaintings = (await getSortedWorks()).slice(0, 3);
                 ))
             }
         </ul>
-        <a href="/writings" class="link-subtle more-link">
-            More writings<span aria-hidden="true">…</span>
+        <a href="/posts/" class="link-subtle more-link">
+            More posts<span aria-hidden="true">…</span>
         </a>
     </section>
 
-    <section class="about-section">
-        <h2 class="section-title">Recent Paintings</h2>
-        <ul class="recent-list">
-            {
-                recentPaintings.map((work) => {
-                    const slug = getWorkSlug(work.id);
-                    return (
-                        <li>
-                            <a
-                                href={`/works/${slug}/`}
-                                class="link-underline entry-slug"
-                            >
-                                {work.data.title ?? slug}
-                            </a>
-                        </li>
-                    );
-                })
-            }
-        </ul>
-        <a href="/paintings" class="link-subtle more-link">
-            More paintings<span aria-hidden="true">…</span>
-        </a>
-    </section>
-
-    <section class="about-section">
+    <section class="about-section" id="links">
         <h2 class="section-title">Links</h2>
         <ul class="recent-list">
             {
-                links.slice(0, 3).map((link) => (
+                links.map((link) => (
                     <li>
                         <a
                             href={`https://${link.url}`}
@@ -161,26 +134,15 @@ const recentPaintings = (await getSortedWorks()).slice(0, 3);
                 ))
             }
         </ul>
-        <a href="/links" class="link-subtle more-link">
-            More links<span aria-hidden="true">…</span>
-        </a>
     </section>
 </PageLayout>
 
 <style>
     .about-header {
-        padding-block: 2rem 0;
-    }
-
-    .about-title {
-        font-size: 2.25rem;
-        font-weight: 600;
-        letter-spacing: -0.025em;
-        line-height: 1.25;
+        padding-block: 1.5rem 0;
     }
 
     .about-intro {
-        margin-top: 1.25rem;
         font-size: 1.125rem;
         line-height: 1.625;
     }
@@ -207,6 +169,7 @@ const recentPaintings = (await getSortedWorks()).slice(0, 3);
 
     .about-section {
         margin-top: 3rem;
+        scroll-margin-top: 5rem;
     }
 
     .section-title {
@@ -265,16 +228,12 @@ const recentPaintings = (await getSortedWorks()).slice(0, 3);
         font-weight: 500;
     }
 
-    .entry-slug {
-        font-family: var(--font-mono);
-    }
-
     .more-link {
         display: inline-flex;
         min-height: 2.75rem;
         align-items: center;
         gap: 0.25rem;
-        margin-top: 1rem;
+        margin-top: 0.5rem;
         padding-block: 0.5rem;
         font-size: 0.875rem;
         line-height: 1.25rem;
@@ -282,11 +241,7 @@ const recentPaintings = (await getSortedWorks()).slice(0, 3);
 
     @media (width >= 40rem) {
         .about-header {
-            padding-block: 3rem 0;
-        }
-
-        .about-title {
-            font-size: 3rem;
+            padding-block: 2.5rem 0;
         }
 
         .entry-row {

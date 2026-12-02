@@ -1,19 +1,34 @@
 ---
 import "../styles/global.css";
+import { getImage } from "astro:assets";
 import { SITE_TITLE } from "../consts";
 import type { ImageMetadata } from "astro";
-import FallbackImage from "../content/fallback.webp";
+import FallbackImage from "../content/fallback.png";
 
 interface Props {
     title: string;
     description: string;
     cover?: ImageMetadata;
+    siteTitle?: string;
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const { title, description, cover = FallbackImage } = Astro.props;
+const {
+    title,
+    description,
+    cover = FallbackImage,
+    siteTitle = SITE_TITLE,
+} = Astro.props;
 const isPostDetailPage = /^\/posts\/.+/.test(Astro.url.pathname);
 const ogType = isPostDetailPage ? "article" : "website";
+const ogImage = await getImage({
+    src: cover,
+    width: Math.min(cover.width, 1200),
+    format: "jpeg",
+    quality: 80,
+    layout: "none",
+});
+const ogImageUrl = new URL(ogImage.src, Astro.site);
 ---
 
 <!-- Global Metadata -->
@@ -31,15 +46,16 @@ const ogType = isPostDetailPage ? "article" : "website";
 <link
     rel="alternate"
     type="application/rss+xml"
-    title={SITE_TITLE}
+    title={siteTitle}
     href={new URL("rss.xml", Astro.site)}
 />
 <meta name="generator" content={Astro.generator} />
 
 <!-- Icons -->
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-<meta name="apple-mobile-web-app-title" content={SITE_TITLE} />
+<meta name="apple-mobile-web-app-title" content={siteTitle} />
 <link rel="manifest" href="/site.webmanifest" />
 
 <!-- Canonical URL -->
@@ -54,13 +70,19 @@ const ogType = isPostDetailPage ? "article" : "website";
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={new URL(cover.src, Astro.url)} />
-<meta property="og:image:width" content={String(cover.width)} />
-<meta property="og:image:height" content={String(cover.height)} />
+<meta property="og:image" content={ogImageUrl} />
+<meta
+    property="og:image:width"
+    content={String(ogImage.attributes.width ?? cover.width)}
+/>
+<meta
+    property="og:image:height"
+    content={String(ogImage.attributes.height ?? cover.height)}
+/>
 
 <!-- Twitter -->
-<meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={canonicalURL} />
-<meta property="twitter:title" content={title} />
-<meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={new URL(cover.src, Astro.url)} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={canonicalURL} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
